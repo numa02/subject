@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>時間割マスタ設定画面 モック</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    /* design-system.md グレースケール */
+    --gray-0: #FFFFFF;
+    --gray-50: #F7F7F8;
+    --gray-100: #EEEEEF;
+    --gray-200: #E0E0E2;
+    --gray-300: #C7C7CB;
+    --gray-400: #A0A0A6;
+    --gray-450: #919199;
+    --gray-500: #74747B;
+    --gray-600: #57575E;
+    --gray-700: #3A3A40;
+    --gray-800: #242428;
+    --gray-900: #121214;
+
+    /* 状態色 */
+    --color-success: #1C8655;
+    --color-success-bg: #E6F4EC;
+    --color-warning: #9F690B;
+    --color-warning-bg: #FBF0DD;
+    --color-error: #C4392B;
+    --color-error-bg: #FBEAE8;
+    --color-info: #2563A6;
+    --color-info-bg: #E8F0F9;
+
+    /* Primary/Secondary/Accentは design-system.md で「未定」のため、
+       このモックでは新規トークンを作らずグレースケール(gray-900)で代用する */
+
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-full: 9999px;
+
+    --shadow-sm: 0 1px 2px rgba(18, 18, 20, 0.06);
+    --shadow-md: 0 4px 12px rgba(18, 18, 20, 0.10);
+    --shadow-lg: 0 12px 32px rgba(18, 18, 20, 0.14);
+
+    --focus-ring-color: #121214;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+      "Noto Sans JP", "Yu Gothic UI", Roboto, "Segoe UI", sans-serif;
+    background-color: var(--gray-50);
+    color: var(--gray-800);
+  }
+
+  .focus-ring:focus-visible {
+    outline: 2px solid var(--focus-ring-color);
+    outline-offset: 2px;
+  }
+
+  /* 教科担任制モードでのみ表示するマスごとのクラス選択 */
+  body.mode-bulk .per-cell-class { display: none; }
+  /* 一括モードでのみ表示する画面上部のクラス選択 */
+  body.mode-subject .bulk-class-field { display: none; }
+</style>
+</head>
+<body class="min-h-screen mode-bulk pb-28">
+
+<!-- ==================== ヘッダー(全体レイアウト・共通ナビゲーション) ==================== -->
+<header class="sticky top-0 z-30 bg-white border-b" style="border-color: var(--gray-100);">
+  <div class="max-w-[1440px] mx-auto px-4 md:px-6">
+    <div class="h-16 flex items-center justify-between gap-4">
+      <!-- ロゴ + クラス切替 -->
+      <div class="flex items-center gap-4 md:gap-6 min-w-0">
+        <span class="text-lg font-bold whitespace-nowrap" style="color: var(--gray-900);">きょうしつノート</span>
+
+        <label class="hidden sm:flex items-center gap-2 min-w-0">
+          <span class="text-sm shrink-0" style="color: var(--gray-500);">クラス</span>
+          <select class="focus-ring text-sm font-medium rounded-md border px-3 py-1.5 bg-white truncate"
+                  style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);">
+            <option>3年2組</option>
+            <option>3年1組</option>
+            <option>ひまわり組</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- デスクトップナビ -->
+      <nav class="hidden lg:flex items-center gap-1 text-sm">
+        <div class="flex items-center gap-1 px-2 py-1.5 rounded-md" style="background-color: var(--gray-100);">
+          <a href="#" class="px-3 py-1 rounded-md" style="color: var(--gray-600);">週次時間割</a>
+          <a href="#" class="px-3 py-1 rounded-md font-medium bg-white shadow-sm" style="color: var(--gray-900);">時間割マスタ</a>
+        </div>
+        <div class="flex items-center gap-1 px-2 py-1.5 ml-1">
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">授業記録</a>
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">生徒別メモ</a>
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">所感生成</a>
+        </div>
+        <div class="flex items-center gap-1 px-2 py-1.5 ml-1">
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">クラス管理</a>
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">生徒名簿</a>
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">設定</a>
+        </div>
+      </nav>
+
+      <!-- タブレット/モバイル: ハンバーガー -->
+      <button class="lg:hidden focus-ring p-2 rounded-md hover:bg-gray-100" aria-label="メニューを開く" onclick="document.getElementById('mobileNav').classList.toggle('hidden')">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" style="color: var(--gray-800);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- モバイル/タブレット用ドロップダウンナビ -->
+    <nav id="mobileNav" class="hidden lg:hidden pb-4 flex flex-col gap-1 text-sm">
+      <div class="sm:hidden flex items-center gap-2 px-3 py-2">
+        <span class="text-sm" style="color: var(--gray-500);">クラス</span>
+        <select class="focus-ring flex-1 text-sm font-medium rounded-md border px-3 py-1.5 bg-white"
+                style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);">
+          <option>3年2組</option>
+          <option>3年1組</option>
+          <option>ひまわり組</option>
+        </select>
+      </div>
+      <span class="px-3 pt-2 pb-1 text-xs font-medium" style="color: var(--gray-500);">時間割</span>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">週次時間割</a>
+      <a href="#" class="px-3 py-2 rounded-md font-medium" style="background-color: var(--gray-100); color: var(--gray-900);">時間割マスタ設定</a>
+      <span class="px-3 pt-3 pb-1 text-xs font-medium" style="color: var(--gray-500);">メモ・所感</span>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">授業記録</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">生徒別メモ一覧</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">所感生成・編集</a>
+      <span class="px-3 pt-3 pb-1 text-xs font-medium" style="color: var(--gray-500);">管理</span>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">クラス管理</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">生徒名簿</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">設定</a>
+    </nav>
+  </div>
+</header>
+
+<!-- バックアップ促しバナー(F12・グローバル) -->
+<div id="backupBanner" class="border-b px-4 md:px-6 py-2.5" style="background-color: var(--color-info-bg); border-color: var(--gray-100);">
+  <div class="max-w-[1440px] mx-auto flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2 text-sm" style="color: var(--gray-800);">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" style="color: var(--color-info);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span>本日はまだバックアップ(エクスポート)をしていません。</span>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button class="focus-ring text-sm font-medium px-3 py-1 rounded-md hover:opacity-90" style="background-color: var(--gray-900); color: white; border-radius: var(--radius-sm);">今すぐバックアップ</button>
+      <button class="focus-ring p-1 rounded-md hover:bg-black/5" aria-label="バナーを閉じる" onclick="document.getElementById('backupBanner').remove()">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" style="color: var(--gray-600);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== メインコンテンツ ==================== -->
+<main class="max-w-[1440px] mx-auto px-4 md:px-6 py-8">
+
+  <h1 class="text-3xl font-bold mb-1" style="color: var(--gray-900);">時間割マスタ設定</h1>
+  <p class="text-sm mb-6" style="color: var(--gray-500);">標準の週間時間割と起算日を設定します。時間割マスタは教科担任制を考慮してあなた(教員)1人につき1つの共通データで、クラスには紐づきません。マスごとに「科目」と「クラス」の両方を設定します。</p>
+
+  <!-- 起算日 -->
+  <section class="mb-6 p-4 rounded-lg border bg-white" style="border-color: var(--gray-200); border-radius: var(--radius-md);">
+    <label class="block max-w-xs">
+      <span class="block text-sm font-medium mb-1.5" style="color: var(--gray-700);">起算日</span>
+      <input type="date" value="2026-04-06" class="focus-ring w-full text-base px-3 py-2.5 rounded-md border bg-white"
+             style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);">
+    </label>
+    <p class="text-sm mt-2" style="color: var(--gray-500);">この日を含む月曜始まりの週が「第1週」になります。起算日はクラスごとではなく1つだけ設定します。</p>
+
+    <!-- エラー状態の見本(常時表示・実装時のイメージ) -->
+    <div class="mt-3 flex items-center gap-1.5 text-sm" style="color: var(--color-error);">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.007v.008H12v-.008ZM21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span>(見本)起算日が未入力のまま保存すると、ここにエラーが表示され保存されません</span>
+    </div>
+  </section>
+
+  <!-- 入力モード切替 -->
+  <section class="mb-6 p-4 rounded-lg border bg-white" style="border-color: var(--gray-200); border-radius: var(--radius-md);">
+    <div class="flex flex-wrap items-center gap-3">
+      <span id="modeLabelBulk" class="text-sm font-medium" style="color: var(--gray-900);">一括モード</span>
+      <button id="modeToggleBtn" type="button" role="switch" aria-checked="false"
+              class="focus-ring relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors"
+              style="background-color: var(--gray-300); border-radius: var(--radius-full);" onclick="toggleInputMode()">
+        <span id="modeToggleKnob" class="inline-block h-5 w-5 translate-x-1 transform rounded-full bg-white transition-transform" style="border-radius: var(--radius-full);"></span>
+      </button>
+      <span id="modeLabelSubject" class="text-sm font-medium" style="color: var(--gray-500);">教科担任制モード</span>
+
+      <span class="text-xs ml-0 sm:ml-2" style="color: var(--gray-500);">切り替えても保存済みの内容は失われません(表示・入力方法が変わるだけです)</span>
+    </div>
+
+    <p id="modeDescBulk" class="text-sm mt-3" style="color: var(--gray-600);">単一クラスを担任する教員向け。下のクラスを1つ選ぶと、グリッドの全マスに適用されます。マスごとには科目だけを選びます。</p>
+    <p id="modeDescSubject" class="hidden text-sm mt-3" style="color: var(--gray-600);">複数クラスを受け持つ教員向け。マスごとに科目とクラスをそれぞれ選べます。</p>
+
+    <label class="bulk-class-field block max-w-xs mt-3">
+      <span class="block text-sm font-medium mb-1.5" style="color: var(--gray-700);">クラス(全マスに適用)</span>
+      <select id="bulkClassSelect" class="focus-ring w-full text-base px-3 py-2.5 rounded-md border bg-white"
+              style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);">
+        <option>3年1組</option>
+        <option selected>3年2組</option>
+        <option>3年3組</option>
+        <option>ひまわり組</option>
+      </select>
+    </label>
+  </section>
+
+  <!-- マスタ時間割グリッド -->
+  <div class="rounded-lg border bg-white overflow-x-auto" style="border-color: var(--gray-200); border-radius: var(--radius-md);">
+    <table class="w-full min-w-[860px] border-collapse text-sm">
+      <thead>
+        <tr>
+          <th class="w-24 md:w-28 px-3 py-3 text-left font-medium border-b border-r" style="color: var(--gray-500); border-color: var(--gray-100); background-color: var(--gray-50);"></th>
+          <th class="px-3 py-3 text-center font-bold border-b" style="color: var(--gray-800); border-color: var(--gray-100); background-color: var(--gray-50);">月</th>
+          <th class="px-3 py-3 text-center font-bold border-b" style="color: var(--gray-800); border-color: var(--gray-100); background-color: var(--gray-50);">火</th>
+          <th class="px-3 py-3 text-center font-bold border-b" style="color: var(--gray-800); border-color: var(--gray-100); background-color: var(--gray-50);">水</th>
+          <th class="px-3 py-3 text-center font-bold border-b" style="color: var(--gray-800); border-color: var(--gray-100); background-color: var(--gray-50);">木</th>
+          <th class="px-3 py-3 text-center font-bold border-b" style="color: var(--gray-800); border-color: var(--gray-100); background-color: var(--gray-50);">金</th>
+        </tr>
+      </thead>
+      <tbody id="masterGridBody"></tbody>
+    </table>
+  </div>
+
+  <p class="text-xs mt-3 mb-4" style="color: var(--gray-500);">未割当のマスは空欄のまま保存できます。タブレット幅ではグリッドを横スクロールできます。</p>
+</main>
+
+<!-- 保存ボタン(画面下部に固定) -->
+<div class="fixed bottom-0 inset-x-0 z-20 border-t bg-white" style="border-color: var(--gray-200); box-shadow: var(--shadow-md);">
+  <div class="max-w-[1440px] mx-auto px-4 md:px-6 py-3 flex items-center justify-end gap-3">
+    <span class="text-xs mr-auto hidden sm:inline" style="color: var(--gray-500);">保存すると、この内容と一致する週次時間割の個別変更は自動的に削除されます</span>
+    <button class="focus-ring text-sm font-medium px-4 py-2 rounded-md border hover:bg-gray-50"
+            style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);">
+      キャンセル
+    </button>
+    <button class="focus-ring text-sm font-medium px-5 py-2 rounded-md hover:opacity-90"
+            style="background-color: var(--gray-900); color: white; border-radius: var(--radius-sm);">
+      保存
+    </button>
+  </div>
+</div>
+
+<script>
+  // ダミーデータ: 曜日×時限 → { subject, classGroup }。週次時間割モックのマスタ値と揃えている
+  var MASTER_DATA = {
+    "月": {
+      "1限": { time: "8:50-9:35", subject: "国語", cls: "3年2組" },
+      "2限": { time: "9:45-10:30", subject: "算数", cls: "3年2組" },
+      "3限": { time: "10:40-11:25", subject: "理科", cls: "3年2組" },
+      "4限": { time: "11:35-12:20", subject: "社会", cls: "3年2組" },
+      "5限": { time: "13:15-14:00", subject: "体育", cls: "3年2組" },
+      "6限": { time: "14:10-14:55", subject: "英語", cls: "3年1組" }
+    },
+    "火": {
+      "1限": { time: "8:50-9:35", subject: "算数", cls: "3年1組" },
+      "2限": { time: "9:45-10:30", subject: "算数", cls: "3年2組" },
+      "3限": { time: "10:40-11:25", subject: "国語", cls: "3年2組" },
+      "4限": { time: "11:35-12:20", subject: "家庭科", cls: "3年2組" },
+      "5限": { time: "13:15-14:00", subject: "算数", cls: "3年1組" },
+      "6限": { time: "14:10-14:55", subject: "", cls: "" }
+    },
+    "水": {
+      "1限": { time: "8:50-9:35", subject: "理科", cls: "3年2組" },
+      "2限": { time: "9:45-10:30", subject: "算数", cls: "3年2組" },
+      "3限": { time: "10:40-11:25", subject: "音楽", cls: "ひまわり組" },
+      "4限": { time: "11:35-12:20", subject: "国語", cls: "3年2組" },
+      "5限": { time: "13:15-14:00", subject: "総合", cls: "3年2組" },
+      "6限": { time: "14:10-14:55", subject: "英語", cls: "3年1組" }
+    },
+    "木": {
+      "1限": { time: "8:50-9:35", subject: "社会", cls: "3年2組" },
+      "2限": { time: "9:45-10:30", subject: "図工", cls: "3年2組" },
+      "3限": { time: "10:40-11:25", subject: "国語", cls: "3年1組" },
+      "4限": { time: "11:35-12:20", subject: "算数", cls: "3年2組" },
+      "5限": { time: "13:15-14:00", subject: "道徳", cls: "3年2組" },
+      "6限": { time: "14:10-14:55", subject: "", cls: "" }
+    },
+    "金": {
+      "1限": { time: "8:50-9:35", subject: "国語", cls: "3年2組" },
+      "2限": { time: "9:45-10:30", subject: "算数", cls: "3年2組" },
+      "3限": { time: "10:40-11:25", subject: "体育", cls: "3年1組" },
+      "4限": { time: "11:35-12:20", subject: "理科", cls: "3年2組" },
+      "5限": { time: "13:15-14:00", subject: "図工", cls: "3年2組" },
+      "6限": { time: "14:10-14:55", subject: "総合", cls: "3年2組" }
+    }
+  };
+  var DAYS = ["月", "火", "水", "木", "金"];
+  var PERIODS = ["1限", "2限", "3限", "4限", "5限", "6限"];
+  var SUBJECT_OPTIONS = ["国語", "算数", "理科", "社会", "体育", "音楽", "図工", "家庭科", "道徳", "総合", "英語"];
+  var CLASS_OPTIONS = ["3年1組", "3年2組", "3年3組", "ひまわり組"];
+
+  function selectHtml(options, selected, extraClass, ariaLabel) {
+    var opts = '<option value=""' + (selected ? '' : ' selected') + '>未設定</option>';
+    options.forEach(function (o) {
+      opts += '<option value="' + o + '"' + (o === selected ? ' selected' : '') + '>' + o + '</option>';
+    });
+    return '<select class="focus-ring w-full text-xs px-2 py-1.5 rounded-md border bg-white ' + extraClass + '" ' +
+      'aria-label="' + ariaLabel + '" style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);">' + opts + '</select>';
+  }
+
+  function buildGrid() {
+    var tbody = document.getElementById('masterGridBody');
+    var rows = '';
+    PERIODS.forEach(function (period) {
+      rows += '<tr>';
+      rows += '<td class="px-3 py-3 border-r border-b align-top" style="border-color: var(--gray-100);">' +
+        '<div class="font-medium" style="color: var(--gray-700);">' + period + '</div>' +
+        '<div class="text-xs" style="color: var(--gray-500);">' + MASTER_DATA["月"][period].time + '</div></td>';
+      DAYS.forEach(function (day) {
+        var cell = MASTER_DATA[day][period];
+        rows += '<td class="border-b p-1.5 align-top" style="border-color: var(--gray-100); min-width: 128px;">' +
+          '<div class="flex flex-col gap-1">' +
+          selectHtml(SUBJECT_OPTIONS, cell.subject, 'subject-select', day + ' ' + period + ' 科目') +
+          selectHtml(CLASS_OPTIONS, cell.cls, 'per-cell-class class-select', day + ' ' + period + ' クラス') +
+          '</div></td>';
+      });
+      rows += '</tr>';
+    });
+    tbody.innerHTML = rows;
+  }
+  buildGrid();
+
+  function toggleInputMode() {
+    var isSubjectMode = document.body.classList.contains('mode-bulk');
+    document.body.classList.toggle('mode-bulk', !isSubjectMode);
+    document.body.classList.toggle('mode-subject', isSubjectMode);
+
+    document.getElementById('modeToggleBtn').setAttribute('aria-checked', String(isSubjectMode));
+    document.getElementById('modeToggleBtn').style.backgroundColor = isSubjectMode ? 'var(--gray-900)' : 'var(--gray-300)';
+    document.getElementById('modeToggleKnob').style.transform = isSubjectMode ? 'translateX(1.25rem)' : 'translateX(0.25rem)';
+
+    document.getElementById('modeLabelBulk').style.color = isSubjectMode ? 'var(--gray-500)' : 'var(--gray-900)';
+    document.getElementById('modeLabelSubject').style.color = isSubjectMode ? 'var(--gray-900)' : 'var(--gray-500)';
+
+    document.getElementById('modeDescBulk').classList.toggle('hidden', isSubjectMode);
+    document.getElementById('modeDescSubject').classList.toggle('hidden', !isSubjectMode);
+  }
+</script>
+
+</body>
+</html>
