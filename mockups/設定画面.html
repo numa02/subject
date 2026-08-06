@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>設定画面(AIプロバイダ) モック</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    /* design-system.md グレースケール */
+    --gray-0: #FFFFFF;
+    --gray-50: #F7F7F8;
+    --gray-100: #EEEEEF;
+    --gray-200: #E0E0E2;
+    --gray-300: #C7C7CB;
+    --gray-400: #A0A0A6;
+    --gray-450: #919199;
+    --gray-500: #74747B;
+    --gray-600: #57575E;
+    --gray-700: #3A3A40;
+    --gray-800: #242428;
+    --gray-900: #121214;
+
+    /* 状態色 */
+    --color-success: #1C8655;
+    --color-success-bg: #E6F4EC;
+    --color-warning: #9F690B;
+    --color-warning-bg: #FBF0DD;
+    --color-error: #C4392B;
+    --color-error-bg: #FBEAE8;
+    --color-info: #2563A6;
+    --color-info-bg: #E8F0F9;
+
+    /* Primary/Secondary/Accentは design-system.md で「未定」のため、
+       このモックでは新規トークンを作らずグレースケール(gray-900)で代用する */
+
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-full: 9999px;
+
+    --shadow-sm: 0 1px 2px rgba(18, 18, 20, 0.06);
+    --shadow-md: 0 4px 12px rgba(18, 18, 20, 0.10);
+    --shadow-lg: 0 12px 32px rgba(18, 18, 20, 0.14);
+
+    --focus-ring-color: #121214;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+      "Noto Sans JP", "Yu Gothic UI", Roboto, "Segoe UI", sans-serif;
+    background-color: var(--gray-50);
+    color: var(--gray-800);
+  }
+
+  .focus-ring:focus-visible {
+    outline: 2px solid var(--focus-ring-color);
+    outline-offset: 2px;
+  }
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- ==================== ヘッダー(全体レイアウト・共通ナビゲーション) ==================== -->
+<header class="sticky top-0 z-30 bg-white border-b" style="border-color: var(--gray-100);">
+  <div class="max-w-[1440px] mx-auto px-4 md:px-6">
+    <div class="h-16 flex items-center justify-between gap-4">
+      <!-- ロゴ + クラス切替 -->
+      <div class="flex items-center gap-4 md:gap-6 min-w-0">
+        <span class="text-lg font-bold whitespace-nowrap" style="color: var(--gray-900);">きょうしつノート</span>
+
+        <label class="hidden sm:flex items-center gap-2 min-w-0">
+          <span class="text-sm shrink-0" style="color: var(--gray-500);">クラス</span>
+          <select class="focus-ring text-sm font-medium rounded-md border px-3 py-1.5 bg-white truncate"
+                  style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);">
+            <option>3年2組</option>
+            <option>3年1組</option>
+            <option>3年3組</option>
+            <option>ひまわり組</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- デスクトップナビ -->
+      <nav class="hidden lg:flex items-center gap-1 text-sm">
+        <div class="flex items-center gap-1 px-2 py-1.5 rounded-md" style="background-color: var(--gray-100);">
+          <a href="#" class="px-3 py-1 rounded-md" style="color: var(--gray-600);">週次時間割</a>
+          <a href="#" class="px-3 py-1 rounded-md" style="color: var(--gray-600);">時間割マスタ</a>
+        </div>
+        <div class="flex items-center gap-1 px-2 py-1.5 ml-1">
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">授業記録</a>
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">生徒別メモ</a>
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">所感生成</a>
+        </div>
+        <div class="flex items-center gap-1 px-2 py-1.5 ml-1 rounded-md" style="background-color: var(--gray-100);">
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">クラス管理</a>
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">生徒名簿</a>
+          <a href="#" class="px-3 py-1 rounded-md font-medium bg-white shadow-sm" style="color: var(--gray-900);">設定</a>
+        </div>
+      </nav>
+
+      <!-- タブレット/モバイル: ハンバーガー -->
+      <button class="lg:hidden focus-ring p-2 rounded-md hover:bg-gray-100" aria-label="メニューを開く" onclick="document.getElementById('mobileNav').classList.toggle('hidden')">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" style="color: var(--gray-800);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- モバイル/タブレット用ドロップダウンナビ -->
+    <nav id="mobileNav" class="hidden lg:hidden pb-4 flex flex-col gap-1 text-sm">
+      <div class="sm:hidden flex items-center gap-2 px-3 py-2">
+        <span class="text-sm" style="color: var(--gray-500);">クラス</span>
+        <select class="focus-ring flex-1 text-sm font-medium rounded-md border px-3 py-1.5 bg-white"
+                style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);">
+          <option>3年2組</option>
+          <option>3年1組</option>
+          <option>3年3組</option>
+          <option>ひまわり組</option>
+        </select>
+      </div>
+      <span class="px-3 pt-2 pb-1 text-xs font-medium" style="color: var(--gray-500);">時間割</span>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">週次時間割</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">時間割マスタ設定</a>
+      <span class="px-3 pt-3 pb-1 text-xs font-medium" style="color: var(--gray-500);">メモ・所感</span>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">授業記録</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">生徒別メモ一覧</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">所感生成・編集</a>
+      <span class="px-3 pt-3 pb-1 text-xs font-medium" style="color: var(--gray-500);">管理</span>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">クラス管理</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">生徒名簿</a>
+      <a href="#" class="px-3 py-2 rounded-md font-medium" style="background-color: var(--gray-100); color: var(--gray-900);">設定</a>
+    </nav>
+  </div>
+</header>
+
+<!-- バックアップ促しバナー(F12・グローバル) -->
+<div id="backupBanner" class="border-b px-4 md:px-6 py-2.5" style="background-color: var(--color-info-bg); border-color: var(--gray-100);">
+  <div class="max-w-[1440px] mx-auto flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2 text-sm" style="color: var(--gray-800);">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" style="color: var(--color-info);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span>本日はまだバックアップ(エクスポート)をしていません。</span>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button class="focus-ring text-sm font-medium px-3 py-1 rounded-md hover:opacity-90" style="background-color: var(--gray-900); color: white; border-radius: var(--radius-sm);">今すぐバックアップ</button>
+      <button class="focus-ring p-1 rounded-md hover:bg-black/5" aria-label="バナーを閉じる" onclick="document.getElementById('backupBanner').remove()">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" style="color: var(--gray-600);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== メインコンテンツ ==================== -->
+<main class="max-w-[560px] mx-auto px-4 md:px-6 py-8">
+
+  <h1 class="text-3xl font-bold mb-1" style="color: var(--gray-900);">設定(AIプロバイダ)</h1>
+  <p class="text-sm mb-6" style="color: var(--gray-500);">所感の直接生成(F7)に使うAIプロバイダとAPIキーを登録します。</p>
+
+  <!-- 常時表示の注意文(info/persistent) -->
+  <div class="mb-6 px-4 py-3 rounded-md text-sm space-y-1" style="background-color: var(--color-info-bg); color: var(--gray-800); border-radius: var(--radius-sm);">
+    <p class="flex items-start gap-2">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0 mt-0.5" style="color: var(--color-info);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+      <span>入力したAPIキーはこのブラウザにのみ保存され、他の端末や他者とは共有されません</span>
+    </p>
+    <p class="flex items-start gap-2">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0 mt-0.5 opacity-0" fill="none" viewBox="0 0 24 24"><path d="M0 0" /></svg>
+      <span>定期的なキーの見直し・失効を推奨します</span>
+    </p>
+  </div>
+
+  <!-- 設定済みサマリー(正常状態) -->
+  <section id="summaryView" class="hidden mb-6 p-5 rounded-lg border bg-white" style="border-color: var(--gray-200); border-radius: var(--radius-md);">
+    <h2 class="text-lg font-bold mb-4" style="color: var(--gray-900);">設定済みのプロバイダ</h2>
+    <div class="flex items-center justify-between p-3 rounded-md" style="background-color: var(--gray-50); border-radius: var(--radius-sm);">
+      <div>
+        <p class="font-medium" style="color: var(--gray-900);"><span id="summaryProviderName"></span></p>
+        <p class="text-sm mt-0.5" style="color: var(--gray-500);">APIキー: •••••••••••••••• (再表示はされません)</p>
+      </div>
+      <button class="focus-ring text-sm font-medium px-3 py-1.5 rounded-md border hover:bg-gray-50"
+              style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);" onclick="startEditFromSummary()">
+        変更する
+      </button>
+    </div>
+  </section>
+
+  <!-- 入力フォーム(空/エラー状態、および「変更する」時) -->
+  <section id="formView" class="mb-6 p-5 rounded-lg border bg-white" style="border-color: var(--gray-200); border-radius: var(--radius-md);">
+    <h2 class="text-lg font-bold mb-4" style="color: var(--gray-900);">AIプロバイダの登録</h2>
+
+    <label class="block mb-4">
+      <span class="block text-sm font-medium mb-1.5" style="color: var(--gray-700);">プロバイダ</span>
+      <select id="providerSelect" class="focus-ring w-full text-base px-3 py-2.5 rounded-md border bg-white"
+              style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);" onchange="onProviderChange()">
+        <option value="">選択してください</option>
+        <option value="OpenAI">OpenAI</option>
+        <option value="Anthropic">Anthropic</option>
+        <option value="Google Gemini">Google Gemini</option>
+      </select>
+    </label>
+
+    <label id="apiKeyField" class="hidden block mb-1">
+      <span class="block text-sm font-medium mb-1.5" style="color: var(--gray-700);">APIキー</span>
+      <input id="apiKeyInput" type="password" autocomplete="off" placeholder="sk-..." class="focus-ring w-full text-base px-3 py-2.5 rounded-md border bg-white"
+             style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);">
+      <span id="apiKeyError" class="hidden mt-1.5 flex items-center gap-1 text-sm" style="color: var(--color-error);">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.007v.008H12v-.008ZM21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        APIキーを入力してください
+      </span>
+    </label>
+
+    <p id="emptyStateNote" class="text-sm mt-3" style="color: var(--gray-500);">
+      APIキー未設定のため、所感生成画面ではプロンプトをコピーして外部AIに貼り付ける運用(プロンプトコピー運用)が使われます。
+    </p>
+
+    <div class="flex items-center gap-3 mt-4">
+      <button class="focus-ring text-sm font-medium px-5 py-2.5 rounded-md hover:opacity-90"
+              style="background-color: var(--gray-900); color: white; border-radius: var(--radius-sm);" onclick="saveSettings()">
+        保存
+      </button>
+      <button id="cancelEditBtn" class="hidden focus-ring text-sm font-medium px-4 py-2 rounded-md border hover:bg-gray-50"
+              style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);" onclick="cancelEdit()">
+        キャンセル
+      </button>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  var saved = null; // { provider } (APIキー自体は保持しない見本)
+
+  function onProviderChange() {
+    var provider = document.getElementById('providerSelect').value;
+    document.getElementById('apiKeyField').classList.toggle('hidden', !provider);
+    document.getElementById('apiKeyError').classList.add('hidden');
+  }
+
+  function saveSettings() {
+    var provider = document.getElementById('providerSelect').value;
+    var key = document.getElementById('apiKeyInput').value.trim();
+
+    if (!provider) return; // プロバイダ未選択時はキー欄自体が無いため何もしない
+
+    if (!key) {
+      document.getElementById('apiKeyError').classList.remove('hidden');
+      document.getElementById('apiKeyInput').style.borderColor = 'var(--color-error)';
+      return;
+    }
+
+    saved = { provider: provider };
+    document.getElementById('summaryProviderName').textContent = provider;
+    document.getElementById('summaryView').classList.remove('hidden');
+    document.getElementById('formView').classList.add('hidden');
+  }
+
+  function startEditFromSummary() {
+    document.getElementById('summaryView').classList.add('hidden');
+    document.getElementById('formView').classList.remove('hidden');
+    document.getElementById('cancelEditBtn').classList.remove('hidden');
+    document.getElementById('emptyStateNote').classList.add('hidden');
+    document.getElementById('providerSelect').value = saved.provider;
+    document.getElementById('apiKeyInput').value = '';
+    document.getElementById('apiKeyError').classList.add('hidden');
+    document.getElementById('apiKeyInput').style.borderColor = 'var(--gray-450)';
+    onProviderChange();
+  }
+
+  function cancelEdit() {
+    document.getElementById('formView').classList.add('hidden');
+    document.getElementById('summaryView').classList.remove('hidden');
+  }
+</script>
+
+</body>
+</html>
