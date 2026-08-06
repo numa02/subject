@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生徒名簿画面 モック</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    /* design-system.md グレースケール */
+    --gray-0: #FFFFFF;
+    --gray-50: #F7F7F8;
+    --gray-100: #EEEEEF;
+    --gray-200: #E0E0E2;
+    --gray-300: #C7C7CB;
+    --gray-400: #A0A0A6;
+    --gray-450: #919199;
+    --gray-500: #74747B;
+    --gray-600: #57575E;
+    --gray-700: #3A3A40;
+    --gray-800: #242428;
+    --gray-900: #121214;
+
+    /* 状態色 */
+    --color-success: #1C8655;
+    --color-success-bg: #E6F4EC;
+    --color-warning: #9F690B;
+    --color-warning-bg: #FBF0DD;
+    --color-error: #C4392B;
+    --color-error-bg: #FBEAE8;
+    --color-info: #2563A6;
+    --color-info-bg: #E8F0F9;
+
+    /* Primary/Secondary/Accentは design-system.md で「未定」のため、
+       このモックでは新規トークンを作らずグレースケール(gray-900)で代用する */
+
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-full: 9999px;
+
+    --shadow-sm: 0 1px 2px rgba(18, 18, 20, 0.06);
+    --shadow-md: 0 4px 12px rgba(18, 18, 20, 0.10);
+    --shadow-lg: 0 12px 32px rgba(18, 18, 20, 0.14);
+
+    --focus-ring-color: #121214;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+      "Noto Sans JP", "Yu Gothic UI", Roboto, "Segoe UI", sans-serif;
+    background-color: var(--gray-50);
+    color: var(--gray-800);
+  }
+
+  .focus-ring:focus-visible {
+    outline: 2px solid var(--focus-ring-color);
+    outline-offset: 2px;
+  }
+
+  .modal-open { display: flex !important; }
+
+  body.tab-paste .panel-csv { display: none; }
+  body.tab-csv .panel-paste { display: none; }
+</style>
+</head>
+<body class="min-h-screen tab-csv">
+
+<!-- ==================== ヘッダー(全体レイアウト・共通ナビゲーション) ==================== -->
+<header class="sticky top-0 z-30 bg-white border-b" style="border-color: var(--gray-100);">
+  <div class="max-w-[1440px] mx-auto px-4 md:px-6">
+    <div class="h-16 flex items-center justify-between gap-4">
+      <!-- ロゴ + クラス切替 -->
+      <div class="flex items-center gap-4 md:gap-6 min-w-0">
+        <span class="text-lg font-bold whitespace-nowrap" style="color: var(--gray-900);">きょうしつノート</span>
+
+        <label class="hidden sm:flex items-center gap-2 min-w-0">
+          <span class="text-sm shrink-0" style="color: var(--gray-500);">クラス</span>
+          <select id="headerClassSelect" class="focus-ring text-sm font-medium rounded-md border px-3 py-1.5 bg-white truncate"
+                  style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);" onchange="setCurrentClass(this.value)">
+            <option>3年2組</option>
+            <option>3年1組</option>
+            <option>3年3組</option>
+            <option>ひまわり組</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- デスクトップナビ -->
+      <nav class="hidden lg:flex items-center gap-1 text-sm">
+        <div class="flex items-center gap-1 px-2 py-1.5 rounded-md" style="background-color: var(--gray-100);">
+          <a href="#" class="px-3 py-1 rounded-md" style="color: var(--gray-600);">週次時間割</a>
+          <a href="#" class="px-3 py-1 rounded-md" style="color: var(--gray-600);">時間割マスタ</a>
+        </div>
+        <div class="flex items-center gap-1 px-2 py-1.5 ml-1">
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">授業記録</a>
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">生徒別メモ</a>
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">所感生成</a>
+        </div>
+        <div class="flex items-center gap-1 px-2 py-1.5 ml-1 rounded-md" style="background-color: var(--gray-100);">
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">クラス管理</a>
+          <a href="#" class="px-3 py-1 rounded-md font-medium bg-white shadow-sm" style="color: var(--gray-900);">生徒名簿</a>
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">設定</a>
+        </div>
+      </nav>
+
+      <!-- タブレット/モバイル: ハンバーガー -->
+      <button class="lg:hidden focus-ring p-2 rounded-md hover:bg-gray-100" aria-label="メニューを開く" onclick="document.getElementById('mobileNav').classList.toggle('hidden')">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" style="color: var(--gray-800);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- モバイル/タブレット用ドロップダウンナビ -->
+    <nav id="mobileNav" class="hidden lg:hidden pb-4 flex flex-col gap-1 text-sm">
+      <div class="sm:hidden flex items-center gap-2 px-3 py-2">
+        <span class="text-sm" style="color: var(--gray-500);">クラス</span>
+        <select id="mobileClassSelect" class="focus-ring flex-1 text-sm font-medium rounded-md border px-3 py-1.5 bg-white"
+                style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);" onchange="setCurrentClass(this.value)">
+          <option>3年2組</option>
+          <option>3年1組</option>
+          <option>3年3組</option>
+          <option>ひまわり組</option>
+        </select>
+      </div>
+      <span class="px-3 pt-2 pb-1 text-xs font-medium" style="color: var(--gray-500);">時間割</span>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">週次時間割</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">時間割マスタ設定</a>
+      <span class="px-3 pt-3 pb-1 text-xs font-medium" style="color: var(--gray-500);">メモ・所感</span>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">授業記録</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">生徒別メモ一覧</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">所感生成・編集</a>
+      <span class="px-3 pt-3 pb-1 text-xs font-medium" style="color: var(--gray-500);">管理</span>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">クラス管理</a>
+      <a href="#" class="px-3 py-2 rounded-md font-medium" style="background-color: var(--gray-100); color: var(--gray-900);">生徒名簿</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">設定</a>
+    </nav>
+  </div>
+</header>
+
+<!-- バックアップ促しバナー(F12・グローバル) -->
+<div id="backupBanner" class="border-b px-4 md:px-6 py-2.5" style="background-color: var(--color-info-bg); border-color: var(--gray-100);">
+  <div class="max-w-[1440px] mx-auto flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2 text-sm" style="color: var(--gray-800);">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" style="color: var(--color-info);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span>本日はまだバックアップ(エクスポート)をしていません。</span>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button class="focus-ring text-sm font-medium px-3 py-1 rounded-md hover:opacity-90" style="background-color: var(--gray-900); color: white; border-radius: var(--radius-sm);">今すぐバックアップ</button>
+      <button class="focus-ring p-1 rounded-md hover:bg-black/5" aria-label="バナーを閉じる" onclick="document.getElementById('backupBanner').remove()">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" style="color: var(--gray-600);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== メインコンテンツ ==================== -->
+<main class="max-w-[960px] mx-auto px-4 md:px-6 py-8">
+
+  <h1 class="text-3xl font-bold mb-1" style="color: var(--gray-900);">生徒名簿</h1>
+  <p class="text-sm mb-4" style="color: var(--gray-500);">クラスを選び、生徒を一括登録します。氏名・仮名コードもここで確認できます。</p>
+
+  <!-- クラス選択(ヘッダーのクラス切替と同期) -->
+  <label class="flex items-center gap-2 mb-6 max-w-xs">
+    <span class="text-sm font-medium shrink-0" style="color: var(--gray-700);">クラス</span>
+    <select id="pageClassSelect" class="focus-ring w-full text-base px-3 py-2.5 rounded-md border bg-white"
+            style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);" onchange="setCurrentClass(this.value)">
+      <option>3年2組</option>
+      <option>3年1組</option>
+      <option>3年3組</option>
+      <option>ひまわり組</option>
+    </select>
+  </label>
+  <p class="text-xs -mt-4 mb-6" style="color: var(--gray-500);">ここで選んだクラスは、ヘッダーのクラス切替とも連動します(同じ「選択中のクラス」を指します)。以降のインポート・一覧はこのクラス向けです。</p>
+
+  <!-- インポート欄 -->
+  <section class="mb-8 p-5 rounded-lg border bg-white" style="border-color: var(--gray-200); border-radius: var(--radius-md);">
+    <h2 class="text-lg font-bold mb-3" style="color: var(--gray-900);">生徒名簿をインポート</h2>
+
+    <!-- Tabs -->
+    <div class="inline-flex items-center gap-1 p-1 rounded-md mb-4" style="background-color: var(--gray-100); border-radius: var(--radius-sm);">
+      <button id="tabCsvBtn" class="focus-ring px-3 py-1.5 text-sm font-medium rounded-md" style="background-color: white; color: var(--gray-900); box-shadow: var(--shadow-sm); border-radius: var(--radius-sm);" onclick="switchTab('csv')">CSVアップロード</button>
+      <button id="tabPasteBtn" class="focus-ring px-3 py-1.5 text-sm font-medium rounded-md" style="color: var(--gray-600); border-radius: var(--radius-sm);" onclick="switchTab('paste')">貼り付け</button>
+    </div>
+
+    <p class="text-sm mb-3" style="color: var(--gray-500);">1行につき「出席番号,氏名」の形式で入力してください(詳細な列フォーマットは検討中のため、実装時に確定した内容へ差し替えます)。</p>
+
+    <!-- CSVアップロードパネル -->
+    <div class="panel-csv">
+      <label class="focus-ring block cursor-pointer text-center px-6 py-10 rounded-md border-2 border-dashed hover:bg-gray-50"
+             style="border-color: var(--gray-300); border-radius: var(--radius-md);">
+        <input type="file" accept=".csv" class="hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 mx-auto mb-2" style="color: var(--gray-400);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+        </svg>
+        <span class="block text-sm font-medium" style="color: var(--gray-700);">クリックしてCSVファイルを選択、またはドラッグ&ドロップ</span>
+        <span class="block text-xs mt-1" style="color: var(--gray-500);">.csv形式のみ</span>
+      </label>
+      <p class="text-xs mt-2" style="color: var(--gray-500);">(このモックではファイル選択の動作は再現していません。「貼り付け」タブでインポートの流れを確認できます)</p>
+    </div>
+
+    <!-- 貼り付けパネル -->
+    <div class="panel-paste hidden">
+      <textarea id="pasteArea" rows="6" class="focus-ring w-full text-sm px-3 py-2.5 rounded-md border bg-white font-mono"
+                style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);">6,山本 大輔
+7,渡辺 さくら
+5,中村 誠
+,佐々木 蓮
+9,</textarea>
+    </div>
+
+    <button class="focus-ring mt-4 text-sm font-medium px-5 py-2.5 rounded-md hover:opacity-90"
+            style="background-color: var(--gray-900); color: white; border-radius: var(--radius-sm);" onclick="runImport()">
+      インポートを実行
+    </button>
+
+    <!-- インポート結果 -->
+    <div id="importResult" class="hidden mt-4"></div>
+  </section>
+
+  <!-- 生徒一覧 -->
+  <section>
+    <h2 class="text-lg font-bold mb-3" style="color: var(--gray-900);">生徒一覧</h2>
+
+    <div id="studentListWrap" class="rounded-lg border bg-white overflow-x-auto" style="border-color: var(--gray-200); border-radius: var(--radius-md);">
+      <table class="w-full min-w-[560px] border-collapse text-sm">
+        <thead>
+          <tr>
+            <th class="px-4 py-3 text-left font-medium border-b" style="color: var(--gray-500); border-color: var(--gray-100); background-color: var(--gray-50);">出席番号</th>
+            <th class="px-4 py-3 text-left font-medium border-b" style="color: var(--gray-500); border-color: var(--gray-100); background-color: var(--gray-50);">氏名</th>
+            <th class="px-4 py-3 text-left font-medium border-b" style="color: var(--gray-500); border-color: var(--gray-100); background-color: var(--gray-50);">仮名コード</th>
+            <th class="px-4 py-3 text-right font-medium border-b" style="color: var(--gray-500); border-color: var(--gray-100); background-color: var(--gray-50);">操作</th>
+          </tr>
+        </thead>
+        <tbody id="studentListBody"></tbody>
+      </table>
+    </div>
+
+    <!-- 空状態(見本トグルで表示) -->
+    <div id="emptyState" class="hidden text-center py-12 px-6 rounded-lg border bg-white" style="border-color: var(--gray-200); border-radius: var(--radius-md);">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto mb-3" style="color: var(--gray-400);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" />
+      </svg>
+      <p class="font-medium" style="color: var(--gray-700);">生徒名簿をインポートしてください</p>
+      <p class="text-sm mt-1" style="color: var(--gray-500);">上の欄からCSVまたは貼り付けで一括登録できます</p>
+    </div>
+
+    <p class="text-xs mt-3" style="color: var(--gray-500);">タブレット幅では、出席番号・氏名・仮名コード・操作の列を維持したまま横スクロールできます。</p>
+  </section>
+
+</main>
+
+<!-- 削除確認ダイアログ(ConfirmDialog) -->
+<div id="confirmDialog" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 px-4" onclick="if(event.target===this) closeConfirm()">
+  <div class="w-full max-w-sm bg-white rounded-lg p-6" style="border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);">
+    <h2 class="text-lg font-bold mb-2" style="color: var(--gray-900);">生徒を削除しますか?</h2>
+    <p id="confirmMessage" class="text-sm mb-6" style="color: var(--gray-600);">この生徒の過去メモは参照できなくなります。削除しますか?</p>
+    <div class="flex items-center justify-end gap-2">
+      <button class="focus-ring text-sm font-medium px-4 py-2 rounded-md border hover:bg-gray-50"
+              style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);" onclick="closeConfirm()">
+        キャンセル
+      </button>
+      <button class="focus-ring text-sm font-medium px-4 py-2 rounded-md hover:opacity-90"
+              style="background-color: var(--color-error); color: white; border-radius: var(--radius-sm);" onclick="confirmDelete()">
+        削除する
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // クラスごとの学年・組番号(仮名コード計算用)。ひまわり組は「特支」(2026-08-06 F1決定)
+  var CLASSES = {
+    "3年1組": { grade: 3, classNumber: 1 },
+    "3年2組": { grade: 3, classNumber: 2 },
+    "3年3組": { grade: 3, classNumber: 3 },
+    "ひまわり組": { grade: "特支", classNumber: 1 }
+  };
+  // クラスごとに独立した生徒名簿(STUDENT.classGroupIdでクラスに紐づく想定)
+  var studentsByClass = {
+    "3年1組": [
+      { num: 1, name: "高橋 直樹" },
+      { num: 2, name: "中島 玲奈" },
+      { num: 3, name: "小川 大和" }
+    ],
+    "3年2組": [
+      { num: 1, name: "佐藤 花子" },
+      { num: 2, name: "鈴木 太郎" },
+      { num: 3, name: "高橋 陽子" },
+      { num: 4, name: "田中 健一" },
+      { num: 5, name: "伊藤 美咲" }
+    ],
+    "3年3組": [],
+    "ひまわり組": [
+      { num: 1, name: "藤田 陽菜" },
+      { num: 2, name: "松本 蓮" }
+    ]
+  };
+  var currentClass = "3年2組";
+  var pendingDeleteIndex = null;
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function pseudonymCode(attendanceNumber) {
+    var cls = CLASSES[currentClass];
+    var gradeChar = cls.grade === "特支" ? "特" : cls.grade;
+    return gradeChar + '-' + pad2(cls.classNumber) + '-' + pad2(attendanceNumber);
+  }
+
+  function setCurrentClass(className) {
+    currentClass = className;
+    document.getElementById('headerClassSelect').value = className;
+    document.getElementById('mobileClassSelect').value = className;
+    document.getElementById('pageClassSelect').value = className;
+    document.getElementById('importResult').classList.add('hidden');
+    renderStudents();
+  }
+
+  function renderStudents() {
+    var students = studentsByClass[currentClass];
+    students.sort(function (a, b) { return a.num - b.num; });
+    var tbody = document.getElementById('studentListBody');
+    tbody.innerHTML = students.map(function (s, i) {
+      return '<tr class="hover:bg-gray-50" data-index="' + i + '">' +
+        '<td class="px-4 py-3 border-b cell-num" style="border-color: var(--gray-100); color: var(--gray-800);">' + s.num + '</td>' +
+        '<td class="px-4 py-3 border-b cell-name" style="border-color: var(--gray-100); color: var(--gray-800);">' + s.name + '</td>' +
+        '<td class="px-4 py-3 border-b" style="border-color: var(--gray-100);">' +
+          '<span class="inline-block px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">' + pseudonymCode(s.num) + '</span>' +
+        '</td>' +
+        '<td class="px-4 py-3 border-b text-right whitespace-nowrap" style="border-color: var(--gray-100);">' +
+          '<a class="focus-ring p-1.5 rounded-md hover:bg-gray-100 inline-flex" href="生徒別メモ一覧画面.html?class=' + encodeURIComponent(currentClass) + '&student=' + encodeURIComponent(s.name) + '" aria-label="' + s.name + 'さんのメモ一覧を見る" title="メモ一覧を見る">' +
+            '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" style="color: var(--gray-600);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 01-.923 1.785A5.969 5.969 0 006 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337z" /></svg>' +
+          '</a>' +
+          '<button class="focus-ring p-1.5 rounded-md hover:bg-gray-100" aria-label="編集" onclick="startEdit(' + i + ')">' +
+            '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" style="color: var(--gray-600);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" /></svg>' +
+          '</button>' +
+          '<button class="focus-ring p-1.5 rounded-md hover:bg-gray-100" aria-label="削除" onclick="askDelete(' + i + ')">' +
+            '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" style="color: var(--color-error);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>' +
+          '</button>' +
+        '</td>' +
+      '</tr>';
+    }).join('');
+
+    document.getElementById('studentListWrap').classList.toggle('hidden', students.length === 0);
+    document.getElementById('emptyState').classList.toggle('hidden', students.length > 0);
+  }
+  renderStudents();
+
+  function switchTab(tab) {
+    document.body.classList.toggle('tab-csv', tab === 'csv');
+    document.body.classList.toggle('tab-paste', tab === 'paste');
+    var csvBtn = document.getElementById('tabCsvBtn');
+    var pasteBtn = document.getElementById('tabPasteBtn');
+    csvBtn.style.backgroundColor = tab === 'csv' ? 'white' : 'transparent';
+    csvBtn.style.color = tab === 'csv' ? 'var(--gray-900)' : 'var(--gray-600)';
+    csvBtn.style.boxShadow = tab === 'csv' ? 'var(--shadow-sm)' : 'none';
+    pasteBtn.style.backgroundColor = tab === 'paste' ? 'white' : 'transparent';
+    pasteBtn.style.color = tab === 'paste' ? 'var(--gray-900)' : 'var(--gray-600)';
+    pasteBtn.style.boxShadow = tab === 'paste' ? 'var(--shadow-sm)' : 'none';
+  }
+
+  function runImport() {
+    var students = studentsByClass[currentClass];
+    var raw = document.getElementById('pasteArea').value;
+    var lines = raw.split('\n');
+    var existingNums = {};
+    students.forEach(function (s) { existingNums[s.num] = true; });
+
+    var addedCount = 0;
+    var errors = [];
+
+    lines.forEach(function (line, idx) {
+      if (line.trim() === '') return;
+      var parts = line.split(',');
+      var numStr = (parts[0] || '').trim();
+      var name = (parts[1] || '').trim();
+
+      if (!numStr || !name) {
+        errors.push({ row: idx + 1, raw: line, reason: '氏名または出席番号が空です' });
+        return;
+      }
+      var num = parseInt(numStr, 10);
+      if (existingNums[num]) {
+        errors.push({ row: idx + 1, raw: line, reason: '出席番号が重複しています(選択中のクラス内)' });
+        return;
+      }
+      students.push({ num: num, name: name });
+      existingNums[num] = true;
+      addedCount++;
+    });
+
+    renderStudents();
+
+    var resultEl = document.getElementById('importResult');
+    var html = '<div class="flex items-center gap-2 text-sm px-3 py-2 rounded-md" style="background-color: var(--color-success-bg); color: var(--gray-800); border-radius: var(--radius-sm);">' +
+      '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" style="color: var(--color-success);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>' +
+      addedCount + '件を「' + currentClass + '」に登録しました' +
+      '</div>';
+
+    if (errors.length > 0) {
+      html += '<div class="mt-3">' +
+        '<p class="text-sm font-medium mb-1.5" style="color: var(--color-error);">' + errors.length + '件のエラー行がありました</p>' +
+        '<ul class="space-y-1.5">' +
+        errors.map(function (e) {
+          return '<li class="flex items-start gap-2 text-sm px-3 py-2 rounded-md" style="background-color: var(--color-error-bg); color: var(--gray-800); border-radius: var(--radius-sm);">' +
+            '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0 mt-0.5" style="color: var(--color-error);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.007v.008H12v-.008ZM21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>' +
+            '<span><strong>' + e.row + '行目</strong>「' + (e.raw || '(空行)') + '」: ' + e.reason + '</span>' +
+            '</li>';
+        }).join('') +
+        '</ul></div>';
+    }
+    resultEl.innerHTML = html;
+    resultEl.classList.remove('hidden');
+  }
+
+  function startEdit(index) {
+    var row = document.querySelector('tr[data-index="' + index + '"]');
+    var s = studentsByClass[currentClass][index];
+    row.querySelector('.cell-num').innerHTML = '<input type="number" value="' + s.num + '" class="focus-ring w-16 text-sm px-2 py-1 rounded-md border" style="border-color: var(--gray-450); border-radius: var(--radius-sm);" id="editNum">';
+    row.querySelector('.cell-name').innerHTML =
+      '<input type="text" value="' + s.name + '" class="focus-ring w-full text-sm px-2 py-1 rounded-md border" style="border-color: var(--gray-450); border-radius: var(--radius-sm);" id="editName">';
+    var actionsCell = row.querySelector('td:last-child');
+    actionsCell.innerHTML =
+      '<button class="focus-ring text-xs font-medium px-2 py-1 rounded-md hover:opacity-90" style="background-color: var(--gray-900); color: white; border-radius: var(--radius-sm);" onclick="saveEdit(' + index + ')">保存</button> ' +
+      '<button class="focus-ring text-xs font-medium px-2 py-1 rounded-md border hover:bg-gray-50" style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);" onclick="renderStudents()">キャンセル</button>';
+  }
+
+  function saveEdit(index) {
+    var num = parseInt(document.getElementById('editNum').value, 10);
+    var name = document.getElementById('editName').value.trim();
+    studentsByClass[currentClass][index] = { num: num, name: name };
+    renderStudents();
+  }
+
+  function askDelete(index) {
+    pendingDeleteIndex = index;
+    document.getElementById('confirmMessage').textContent =
+      studentsByClass[currentClass][index].name + 'さんを削除します。この生徒の過去メモは参照できなくなります。削除しますか?';
+    document.getElementById('confirmDialog').classList.add('modal-open');
+    document.getElementById('confirmDialog').classList.remove('hidden');
+  }
+  function closeConfirm() {
+    pendingDeleteIndex = null;
+    document.getElementById('confirmDialog').classList.remove('modal-open');
+    document.getElementById('confirmDialog').classList.add('hidden');
+  }
+  function confirmDelete() {
+    if (pendingDeleteIndex !== null) {
+      studentsByClass[currentClass].splice(pendingDeleteIndex, 1);
+      renderStudents();
+    }
+    closeConfirm();
+  }
+</script>
+
+</body>
+</html>
