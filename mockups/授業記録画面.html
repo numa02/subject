@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>授業記録画面 モック</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    /* design-system.md グレースケール */
+    --gray-0: #FFFFFF;
+    --gray-50: #F7F7F8;
+    --gray-100: #EEEEEF;
+    --gray-200: #E0E0E2;
+    --gray-300: #C7C7CB;
+    --gray-400: #A0A0A6;
+    --gray-450: #919199;
+    --gray-500: #74747B;
+    --gray-600: #57575E;
+    --gray-700: #3A3A40;
+    --gray-800: #242428;
+    --gray-900: #121214;
+
+    /* 状態色 */
+    --color-success: #1C8655;
+    --color-success-bg: #E6F4EC;
+    --color-warning: #9F690B;
+    --color-warning-bg: #FBF0DD;
+    --color-error: #C4392B;
+    --color-error-bg: #FBEAE8;
+    --color-info: #2563A6;
+    --color-info-bg: #E8F0F9;
+
+    /* Primary/Secondary/Accentは design-system.md で「未定」のため、
+       このモックでは新規トークンを作らずグレースケール(gray-900)で代用する */
+
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-full: 9999px;
+
+    --shadow-sm: 0 1px 2px rgba(18, 18, 20, 0.06);
+    --shadow-md: 0 4px 12px rgba(18, 18, 20, 0.10);
+    --shadow-lg: 0 12px 32px rgba(18, 18, 20, 0.14);
+
+    --focus-ring-color: #121214;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+      "Noto Sans JP", "Yu Gothic UI", Roboto, "Segoe UI", sans-serif;
+    background-color: var(--gray-50);
+    color: var(--gray-800);
+  }
+
+  .focus-ring:focus-visible {
+    outline: 2px solid var(--focus-ring-color);
+    outline-offset: 2px;
+  }
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- ==================== ヘッダー(全体レイアウト・共通ナビゲーション) ==================== -->
+<header class="sticky top-0 z-30 bg-white border-b" style="border-color: var(--gray-100);">
+  <div class="max-w-[1440px] mx-auto px-4 md:px-6">
+    <div class="h-16 flex items-center justify-between gap-4">
+      <!-- ロゴ + クラス切替 -->
+      <div class="flex items-center gap-4 md:gap-6 min-w-0">
+        <span class="text-lg font-bold whitespace-nowrap" style="color: var(--gray-900);">きょうしつノート</span>
+
+        <label class="hidden sm:flex items-center gap-2 min-w-0">
+          <span class="text-sm shrink-0" style="color: var(--gray-500);">クラス</span>
+          <select class="focus-ring text-sm font-medium rounded-md border px-3 py-1.5 bg-white truncate"
+                  style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);">
+            <option>3年2組</option>
+            <option>3年1組</option>
+            <option>3年3組</option>
+            <option>ひまわり組</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- デスクトップナビ -->
+      <nav class="hidden lg:flex items-center gap-1 text-sm">
+        <div class="flex items-center gap-1 px-2 py-1.5 rounded-md" style="background-color: var(--gray-100);">
+          <a href="#" class="px-3 py-1 rounded-md" style="color: var(--gray-600);">週次時間割</a>
+          <a href="#" class="px-3 py-1 rounded-md" style="color: var(--gray-600);">時間割マスタ</a>
+        </div>
+        <div class="flex items-center gap-1 px-2 py-1.5 ml-1 rounded-md" style="background-color: var(--gray-100);">
+          <a href="#" class="px-3 py-1 rounded-md font-medium bg-white shadow-sm" style="color: var(--gray-900);">授業記録</a>
+          <a href="#" class="px-3 py-1 rounded-md" style="color: var(--gray-600);">生徒別メモ</a>
+          <a href="#" class="px-3 py-1 rounded-md" style="color: var(--gray-600);">所感生成</a>
+        </div>
+        <div class="flex items-center gap-1 px-2 py-1.5 ml-1">
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">クラス管理</a>
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">生徒名簿</a>
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">設定</a>
+        </div>
+      </nav>
+
+      <!-- タブレット/モバイル: ハンバーガー -->
+      <button class="lg:hidden focus-ring p-2 rounded-md hover:bg-gray-100" aria-label="メニューを開く" onclick="document.getElementById('mobileNav').classList.toggle('hidden')">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" style="color: var(--gray-800);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- モバイル/タブレット用ドロップダウンナビ -->
+    <nav id="mobileNav" class="hidden lg:hidden pb-4 flex flex-col gap-1 text-sm">
+      <div class="sm:hidden flex items-center gap-2 px-3 py-2">
+        <span class="text-sm" style="color: var(--gray-500);">クラス</span>
+        <select class="focus-ring flex-1 text-sm font-medium rounded-md border px-3 py-1.5 bg-white"
+                style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);">
+          <option>3年2組</option>
+          <option>3年1組</option>
+          <option>3年3組</option>
+          <option>ひまわり組</option>
+        </select>
+      </div>
+      <span class="px-3 pt-2 pb-1 text-xs font-medium" style="color: var(--gray-500);">時間割</span>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">週次時間割</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">時間割マスタ設定</a>
+      <span class="px-3 pt-3 pb-1 text-xs font-medium" style="color: var(--gray-500);">メモ・所感</span>
+      <a href="#" class="px-3 py-2 rounded-md font-medium" style="background-color: var(--gray-100); color: var(--gray-900);">授業記録</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">生徒別メモ一覧</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">所感生成・編集</a>
+      <span class="px-3 pt-3 pb-1 text-xs font-medium" style="color: var(--gray-500);">管理</span>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">クラス管理</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">生徒名簿</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">設定</a>
+    </nav>
+  </div>
+</header>
+
+<!-- 日付・時限セレクタ(タブレット幅でも常に見えるよう画面上部に固定) -->
+<div class="sticky top-16 z-20 bg-white border-b" style="border-color: var(--gray-100); box-shadow: var(--shadow-sm);">
+  <div class="max-w-[840px] mx-auto px-4 md:px-6 py-3">
+    <div class="flex flex-wrap items-end gap-4">
+      <label class="block">
+        <span class="block text-xs font-medium mb-1" style="color: var(--gray-500);">日付</span>
+        <input id="dateInput" type="date" value="2026-08-03" class="focus-ring text-base px-3 py-2 rounded-md border bg-white"
+               style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);" onchange="render()">
+      </label>
+      <label class="block">
+        <span class="block text-xs font-medium mb-1" style="color: var(--gray-500);">時限</span>
+        <select id="periodSelect" class="focus-ring text-base px-3 py-2 rounded-md border bg-white"
+                style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);" onchange="render()">
+          <option>1限</option>
+          <option>2限</option>
+          <option>3限</option>
+          <option>4限</option>
+          <option>5限</option>
+          <option>6限</option>
+        </select>
+      </label>
+
+      <div id="resolvedInfo" class="ml-auto flex items-center gap-2 text-sm" style="color: var(--gray-700);"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== メインコンテンツ ==================== -->
+<main class="max-w-[840px] mx-auto px-4 md:px-6 py-8">
+
+  <h1 class="text-3xl font-bold mb-1" style="color: var(--gray-900);">授業記録</h1>
+  <p class="text-sm mb-6" style="color: var(--gray-500);">日付と時限を選ぶと、時間割から科目・クラスが自動的に決まります。あらかじめヘッダーでクラスを切り替えておく必要はありません。生徒名をタップすると、メモ入力欄・共有区分・保存ボタンが開きます。</p>
+
+  <div id="content"></div>
+
+  <p class="text-xs mt-6" style="color: var(--gray-500);">
+    見本用の日時: 8/3(月)1限=国語/3年2組(既存メモあり)、8/4(火)6限=授業なし、8/5(水)3限=音楽/ひまわり組(既存メモあり)、8/6(木)6限=英語/3年3組(生徒0人)
+  </p>
+</main>
+
+<script>
+  // 曜日×時限 → { subject, cls }。週次時間割・時間割マスタ設定のモックと同じマスタ値を使用
+  var MASTER_DATA = {
+    "月": { "1限": { subject: "国語", cls: "3年2組" }, "2限": { subject: "算数", cls: "3年2組" }, "3限": { subject: "理科", cls: "3年2組" }, "4限": { subject: "社会", cls: "3年2組" }, "5限": { subject: "体育", cls: "3年2組" }, "6限": { subject: "英語", cls: "3年1組" } },
+    "火": { "1限": { subject: "算数", cls: "3年1組" }, "2限": { subject: "算数", cls: "3年2組" }, "3限": { subject: "国語", cls: "3年2組" }, "4限": { subject: "家庭科", cls: "3年2組" }, "5限": { subject: "算数", cls: "3年1組" }, "6限": { subject: "", cls: "" } },
+    "水": { "1限": { subject: "理科", cls: "3年2組" }, "2限": { subject: "算数", cls: "3年2組" }, "3限": { subject: "音楽", cls: "ひまわり組" }, "4限": { subject: "国語", cls: "3年2組" }, "5限": { subject: "総合", cls: "3年2組" }, "6限": { subject: "英語", cls: "3年1組" } },
+    "木": { "1限": { subject: "社会", cls: "3年2組" }, "2限": { subject: "図工", cls: "3年2組" }, "3限": { subject: "国語", cls: "3年1組" }, "4限": { subject: "算数", cls: "3年2組" }, "5限": { subject: "道徳", cls: "3年2組" }, "6限": { subject: "英語", cls: "3年3組" } },
+    "金": { "1限": { subject: "国語", cls: "3年2組" }, "2限": { subject: "算数", cls: "3年2組" }, "3限": { subject: "体育", cls: "3年1組" }, "4限": { subject: "理科", cls: "3年2組" }, "5限": { subject: "図工", cls: "3年2組" }, "6限": { subject: "総合", cls: "3年2組" } }
+  };
+  // クラスごとの生徒名簿(生徒名簿画面のモックと同じダミーデータ)。3年3組は生徒0人 = エラー状態の見本
+  var STUDENTS_BY_CLASS = {
+    "3年1組": ["高橋 直樹", "中島 玲奈", "小川 大和"],
+    "3年2組": ["佐藤 花子", "鈴木 太郎", "高橋 陽子", "田中 健一", "伊藤 美咲"],
+    "3年3組": [],
+    "ひまわり組": ["藤田 陽菜", "松本 蓮"]
+  };
+  var WEEKDAY_MAP = ["日", "月", "火", "水", "木", "金", "土"];
+
+  // 既存メモ(date|period|生徒名 をキーとする簡易ストア)
+  var memoStore = {
+    "2026-08-03|1限|佐藤 花子": { text: "音読の姿勢が良く、大きな声で発表できていた。", shareStatus: "shared" },
+    "2026-08-05|3限|藤田 陽菜": { text: "楽器の演奏に積極的に取り組んでいた。", shareStatus: "shared" }
+  };
+
+  function resolveSlot(dateStr, period) {
+    var d = new Date(dateStr + 'T00:00:00');
+    var day = WEEKDAY_MAP[d.getDay()];
+    var daySlots = MASTER_DATA[day];
+    if (!daySlots) return { day: day, subject: '', cls: '' };
+    return { day: day, subject: daySlots[period].subject, cls: daySlots[period].cls };
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function render() {
+    var date = document.getElementById('dateInput').value;
+    var period = document.getElementById('periodSelect').value;
+    var resolved = resolveSlot(date, period);
+    var infoEl = document.getElementById('resolvedInfo');
+    var contentEl = document.getElementById('content');
+
+    if (!resolved.subject) {
+      infoEl.innerHTML = '';
+      contentEl.innerHTML =
+        '<div class="text-center py-12 px-6 rounded-lg border bg-white" style="border-color: var(--gray-200); border-radius: var(--radius-md);">' +
+          '<svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto mb-3" style="color: var(--gray-400);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>' +
+          '<p class="font-medium" style="color: var(--gray-700);">この時限に授業は設定されていません</p>' +
+          '<p class="text-sm mt-1" style="color: var(--gray-500);">別の日付・時限を選ぶか、時間割マスタを確認してください</p>' +
+        '</div>';
+      return;
+    }
+
+    infoEl.innerHTML =
+      '<span>' + resolved.day + '曜 ' + period + '</span>' +
+      '<span style="color: var(--gray-300);">→</span>' +
+      '<span class="font-bold" style="color: var(--gray-900);">' + resolved.subject + '</span>' +
+      '<span class="inline-block px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">' + resolved.cls + '</span>';
+
+    var students = STUDENTS_BY_CLASS[resolved.cls] || [];
+
+    if (students.length === 0) {
+      contentEl.innerHTML =
+        '<div class="text-center py-12 px-6 rounded-lg border bg-white" style="border-color: var(--gray-200); border-radius: var(--radius-md);">' +
+          '<svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto mb-3" style="color: var(--color-error);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.007v.008H12v-.008ZM21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>' +
+          '<p class="font-medium" style="color: var(--gray-700);">「' + resolved.cls + '」に生徒が登録されていません</p>' +
+          '<p class="text-sm mt-1 mb-4" style="color: var(--gray-500);">生徒名簿画面から生徒を一括登録してください</p>' +
+          '<a href="#" class="focus-ring inline-block text-sm font-medium px-4 py-2 rounded-md hover:opacity-90" style="background-color: var(--gray-900); color: white; border-radius: var(--radius-sm);">生徒名簿画面へ</a>' +
+        '</div>';
+      return;
+    }
+
+    contentEl.innerHTML = '<div class="space-y-2">' + students.map(function (name) {
+      var key = date + '|' + period + '|' + name;
+      var existing = memoStore[key];
+      var text = existing ? existing.text : '';
+      var shared = !existing || existing.shareStatus === 'shared';
+      var rowId = 'row-' + name.replace(/\s/g, '');
+
+      return '<div class="rounded-lg border bg-white overflow-hidden" id="' + rowId + '" style="border-color: var(--gray-200); border-radius: var(--radius-md);">' +
+        '<button type="button" class="row-header focus-ring w-full flex items-center justify-between gap-3 p-4 text-left hover:bg-gray-50" aria-expanded="false" onclick="toggleRow(\'' + rowId + '\')">' +
+          '<span class="flex items-center gap-2">' +
+            '<span class="font-medium" style="color: var(--gray-900);">' + name + '</span>' +
+            (existing ? '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">' +
+              '<svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>' +
+              '入力済み</span>' : '') +
+          '</span>' +
+          '<svg class="row-chevron w-5 h-5 shrink-0 transition-transform" style="color: var(--gray-500);" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>' +
+        '</button>' +
+        '<div class="row-body hidden px-4 pb-4 border-t" style="border-color: var(--gray-100);">' +
+          '<div class="flex items-center justify-end gap-2 mt-3 mb-2">' +
+            '<label class="flex items-center gap-2 text-sm cursor-pointer" style="color: var(--gray-600);">' +
+              '<span class="share-label">' + (shared ? '共有する' : '共有しない') + '</span>' +
+              '<button type="button" role="switch" aria-checked="' + shared + '" class="share-toggle focus-ring relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors" ' +
+                'style="background-color: ' + (shared ? 'var(--gray-900)' : 'var(--gray-300)') + '; border-radius: var(--radius-full);" onclick="toggleShare(this)">' +
+                '<span class="share-knob inline-block h-4 w-4 transform rounded-full bg-white transition-transform" style="border-radius: var(--radius-full); transform: translateX(' + (shared ? '1.25rem' : '0.25rem') + ');"></span>' +
+              '</button>' +
+            '</label>' +
+          '</div>' +
+          '<textarea class="memo-textarea focus-ring w-full text-base px-3 py-2.5 rounded-md border bg-white" rows="3" placeholder="授業の様子をメモ..." ' +
+            'style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);">' + escapeHtml(text) + '</textarea>' +
+          '<p class="share-warning text-xs mt-2 flex items-center gap-1.5" style="color: var(--color-warning); display: ' + (shared ? 'flex' : 'none') + ';">' +
+            '<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg>' +
+            '本文に書いた氏名等の情報はそのままAIへ送信されます' +
+          '</p>' +
+          '<div class="flex items-center gap-2 mt-3">' +
+            '<button class="focus-ring text-sm font-medium px-4 py-2 rounded-md hover:opacity-90" style="background-color: var(--gray-900); color: white; border-radius: var(--radius-sm);" onclick="saveMemo(\'' + escapeHtml(name).replace(/'/g, "\\'") + '\', \'' + rowId + '\')">保存</button>' +
+            '<span class="save-done text-sm hidden" style="color: var(--color-success);">保存しました</span>' +
+            '<a class="focus-ring ml-auto text-sm hover:underline" style="color: var(--gray-600);" href="生徒別メモ一覧画面.html?class=' + encodeURIComponent(resolved.cls) + '&student=' + encodeURIComponent(name) + '">この生徒のメモ一覧を見る →</a>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('') + '</div>';
+  }
+
+  function toggleRow(rowId) {
+    var row = document.getElementById(rowId);
+    var body = row.querySelector('.row-body');
+    var header = row.querySelector('.row-header');
+    var chevron = row.querySelector('.row-chevron');
+    var expanding = body.classList.contains('hidden');
+    body.classList.toggle('hidden', !expanding);
+    header.setAttribute('aria-expanded', String(expanding));
+    chevron.style.transform = expanding ? 'rotate(180deg)' : 'rotate(0deg)';
+    if (expanding) {
+      row.querySelector('.memo-textarea').focus();
+    }
+  }
+
+  function toggleShare(btn) {
+    var isShared = btn.getAttribute('aria-checked') === 'true';
+    var next = !isShared;
+    btn.setAttribute('aria-checked', String(next));
+    btn.style.backgroundColor = next ? 'var(--gray-900)' : 'var(--gray-300)';
+    btn.querySelector('.share-knob').style.transform = 'translateX(' + (next ? '1.25rem' : '0.25rem') + ')';
+    var row = btn.closest('[id^="row-"]');
+    row.querySelector('.share-label').textContent = next ? '共有する' : '共有しない';
+    row.querySelector('.share-warning').style.display = next ? 'flex' : 'none';
+  }
+
+  function saveMemo(name, rowId) {
+    var date = document.getElementById('dateInput').value;
+    var period = document.getElementById('periodSelect').value;
+    var row = document.getElementById(rowId);
+    var text = row.querySelector('.memo-textarea').value;
+    var shared = row.querySelector('.share-toggle').getAttribute('aria-checked') === 'true';
+    var key = date + '|' + period + '|' + name;
+    memoStore[key] = { text: text, shareStatus: shared ? 'shared' : 'private' };
+
+    var doneEl = row.querySelector('.save-done');
+    doneEl.classList.remove('hidden');
+    clearTimeout(doneEl._hideTimer);
+    doneEl._hideTimer = setTimeout(function () { doneEl.classList.add('hidden'); }, 2000);
+  }
+
+  render();
+</script>
+
+</body>
+</html>
