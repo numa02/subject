@@ -64,11 +64,12 @@ flowchart TB
 ```
 src/
   main.tsx                     # エントリポイント
-  App.tsx                      # レイアウト全体。現在の画面をuseStateで保持し、features/配下を切り替え表示する
+  App.tsx                      # レイアウト全体。現在の画面と画面遷移パラメータをuseStateで保持し、features/配下を切り替え表示する
 
   types/
     entities.ts                 # ClassGroup / Student / Subject / TimetableMasterSlot /
-                                 # WeeklyTimetableOverride / Memo / Comment / Settings / BackupState
+                                 # WeeklyTimetableOverride / Memo / Comment / Settings /
+                                 # TimetableSettings / BackupState
     appState.ts                  # AppState(永続化ルート)、ExportedData(エクスポート用の絞り込み型)
 
   storage/
@@ -85,7 +86,7 @@ src/
   domain/                        # 画面から独立した業務ロジック(単体テストの主対象)
     pseudonym.ts                  # 仮名コードの生成・逆引き
     week.ts                        # 起算日からの週番号・週の月曜日計算
-    timetable.ts                    # (クラス, 週, 曜日, 時限) → 実効科目の解決(override優先)
+    timetable.ts                    # (週, 曜日, 時限) → 実効科目・クラスの解決(科目はoverride優先、クラスはマスタ固定)
     csvImport.ts                     # 生徒名簿CSV/貼り付けのパースとエラー行判定
     promptBuilder.ts                  # メモ→AIプロンプト文字列の生成(仮名化込み)
     validators.ts                      # インポートJSONの自前検証関数(Zod不使用、2章参照)。ファイルサイズ上限(20MB)のチェックも含む
@@ -148,6 +149,32 @@ package.json
 
 コンポーネントテスト用ディレクトリ・E2Eディレクトリは、仕様が確定し導入する段階で追加する(7章)。
 
+### 3.1 画面遷移state(`App.tsx`)
+
+`AppState`(4章)は永続化対象のドメインデータのみを持ち、「今どの画面を表示しているか」「遷移先の画面に渡す初期選択状態」は含まない。これらは`App.tsx`がローカルに保持する、永続化されないUI状態として別に管理する。
+
+```ts
+type ScreenId =
+  | "weeklyTimetable" | "timetableMaster" | "classManagement" | "studentRoster"
+  | "lessonLog" | "studentMemoList" | "commentGeneration" | "settings" | "backup";
+
+// 画面ごとに渡しうる初期選択state。増える場合はここに画面名をキーとして追記する
+interface ScreenParams {
+  studentMemoList?: { classGroupId: string; studentId: string };
+}
+
+// App.tsx
+const [screen, setScreen] = useState<ScreenId>("weeklyTimetable");
+const [screenParams, setScreenParams] = useState<ScreenParams>({});
+
+function navigateTo<S extends ScreenId>(next: S, params?: ScreenParams[S]): void {
+  setScreen(next);
+  setScreenParams((prev) => ({ ...prev, [next]: params }));
+}
+```
+
+生徒名簿画面・授業記録画面から生徒別メモ一覧画面への遷移(screens.md「生徒別メモ一覧画面」2026-08-08節)は、`navigateTo("studentMemoList", { classGroupId, studentId })`のように呼び出す。`StudentMemoListPage`は`screenParams.studentMemoList`が渡されていればそのクラス・生徒を初期選択し、渡されていなければヘッダーの「選択中のクラス」と該当クラスの先頭の生徒をデフォルトにする。URLクエリパラメータは使わない(1章、URLルーティングを使わない方針)。
+
 ## 4. データモデル(詳細)
 
 ### 4.1 永続化するルート構造
@@ -163,10 +190,9 @@ type AiProvider = "openai" | "anthropic" | "gemini";
 
 interface ClassGroup {
   id: string;
-  grade: number;                 // F1で1回だけ入力、以後は自動参照
+  grade: number | "特支";         // F1で1回だけ入力、以後は自動参照。特別支援学級等、学年をまたぐクラスは"特支"
   classNumber: number;           // 作成順の自動連番。仮名コード生成に使用
   displayName: string;           // 「3年2組」「ひまわり組」等
-  timetableBaseDate: ISODate | null; // F3のマスタ保存が完了するまでnull
   createdAt: ISODateTime;
 }
 
@@ -181,26 +207,33 @@ interface Student {
 
 interface Subject {
   id: string;
-  classGroupId: string;          // FK
-  name: string;
+  name: string;                  // 教員1人につき共通の科目一覧(クラスに依存しない)
   sortOrder: number;
+}
+
+// 教員1人につき1つ(教科担任制対応)。起算日はクラスではなくここで管理する
+interface TimetableSettings {
+  baseDate: ISODate | null;      // F3のマスタ保存が完了するまでnull
 }
 
 interface TimetableMasterSlot {
   id: string;
-  classGroupId: string;          // FK
   dayOfWeek: DayOfWeek;
-  period: Period;
-  subjectId: string;             // FK。(classGroupId, dayOfWeek, period) で一意
+  period: Period;                // (dayOfWeek, period) で一意(教員1人につき単一マスタ)
+  subjectId: string;             // FK
+  classGroupId: string;          // FK。このマスがどのクラス向けかを示す(一括モードでは全マス共通、教科担任制モードではマスごとに異なりうる)
 }
 
 interface WeeklyTimetableOverride {
   id: string;
-  classGroupId: string;          // FK
-  weekStartDate: ISODate;        // その週の月曜日の実日付
+  weekStartDate: ISODate;        // その週の月曜日の実日付。(weekStartDate, dayOfWeek, period) で一意
   dayOfWeek: DayOfWeek;
   period: Period;
-  subjectId: string;             // FK。(classGroupId, weekStartDate, dayOfWeek, period) で一意
+  subjectId: string | null;      // FK。null = このフィールドは上書きしない(常にTimetableMasterSlotの現在値を参照する)
+  classGroupId: string | null;   // FK。null = このフィールドは上書きしない(常にTimetableMasterSlotの現在値を参照する)
+  // subjectId・classGroupIdは独立に上書きできる(教科担任制の代講等)。両方nullのレコードは存在しない
+  // (pruneRedundantOverridesが行ごと削除する。2026-08-08 修正: 旧仕様では両フィールドが常に非null必須で、
+  // 未変更フィールドも保存時点の値にスナップショットされマスタの後続変更に追従しなかった)
 }
 
 interface Memo {
@@ -244,6 +277,7 @@ interface AppState {
   classGroups: ClassGroup[];
   students: Student[];
   subjects: Subject[];
+  timetableSettings: TimetableSettings;
   timetableMasterSlots: TimetableMasterSlot[];
   weeklyTimetableOverrides: WeeklyTimetableOverride[];
   memos: Memo[];
@@ -259,9 +293,10 @@ localStorageのキーは `kyoshitsu-note:v1` とする。
 
 | 導出値 | 計算元 | 実装場所 |
 |---|---|---|
-| 仮名コード(例:`1-03-10`) | `ClassGroup.grade` + `ClassGroup.classNumber` + `Student.attendanceNumber` | `domain/pseudonym.ts` |
-| 週番号・週の日付範囲表示(例:「8/3〜 第1週」) | `ClassGroup.timetableBaseDate` + 対象日 | `domain/week.ts` |
-| ある日・時限の実効科目 | `WeeklyTimetableOverride`(あれば優先) → `TimetableMasterSlot`(フォールバック) | `domain/timetable.ts` |
+| 仮名コード(例:`1-03-10`。`grade`が`"特支"`の場合は`特-04-07`のように学年部分が`"特"`になる) | `ClassGroup.grade` + `ClassGroup.classNumber` + `Student.attendanceNumber` | `domain/pseudonym.ts` |
+| 週番号・週の日付範囲表示(例:「8/3〜 第1週」) | `TimetableSettings.baseDate` + 対象日 | `domain/week.ts` |
+| ある日・時限の実効科目 | `WeeklyTimetableOverride.subjectId`(non-nullならそちら) → `TimetableMasterSlot.subjectId`(nullならフォールバック) | `domain/timetable.ts` |
+| ある日・時限の実効クラス | `WeeklyTimetableOverride.classGroupId`(non-nullならそちら) → `TimetableMasterSlot.classGroupId`(nullならフォールバック) | `domain/timetable.ts` |
 | 日次バックアップバナーの表示要否 | 当日日付 + `BackupState.lastExportedAt` + `BackupState.reminderDismissedDate` | `domain/backupReminder.ts`。アプリ起動時・画面切り替え時にのみ評価する(1章) |
 | 年度末クリーンアップの要否 | 当日日付 + `BackupState.yearEndCleanupDoneForFiscalYear` + データの有無 | `domain/yearEndCleanup.ts`(4.5節) |
 
@@ -330,7 +365,8 @@ interface LocalStorageRepository {
 
 ```ts
 // pseudonym.ts
-function buildPseudonymCode(grade: number, classNumber: number, attendanceNumber: number): string;
+function buildPseudonymCode(grade: number | "特支", classNumber: number, attendanceNumber: number): string;
+// gradeが"特支"の場合、コード内の学年部分(1文字)は"特"になる(例: "特-04-07")
 function resolveStudentByPseudonymCode(
   code: string,
   classGroups: ClassGroup[],
@@ -343,14 +379,25 @@ function calculateWeekNumber(baseDate: ISODate, weekStartDate: ISODate): number;
 function formatWeekLabel(weekStartDate: ISODate, weekNumber: number): string;
 
 // timetable.ts
-function resolveEffectiveSubject(params: {
-  classGroupId: string;
+function resolveEffectiveSlot(params: {
   weekStartDate: ISODate;
   dayOfWeek: DayOfWeek;
   period: Period;
   masterSlots: TimetableMasterSlot[];
   overrides: WeeklyTimetableOverride[];
-}): string | null;
+}): { subjectId: string; classGroupId: string } | null;
+// overrideのsubjectId・classGroupIdはそれぞれ独立にnull許容(4.1節)。フィールドごとに、
+// override側がnullでなければその値、nullならmasterSlotsの値を採用する(真の意味でフィールド単位に独立したフォールバック)
+
+function pruneRedundantOverrides(params: {
+  masterSlots: TimetableMasterSlot[];
+  overrides: WeeklyTimetableOverride[];
+}): WeeklyTimetableOverride[];
+// 各overrideについて、対応するmasterSlot(dayOfWeek+period一致)の現在値とフィールドごとに比較する。
+// subjectIdが一致すればoverride.subjectIdをnullに戻し、classGroupIdが一致すればoverride.classGroupIdをnullに戻す。
+// 結果として両フィールドがnullになったoverrideは配列から除外する(行ごと削除)。
+// SAVE_TIMETABLE_MASTER・SAVE_WEEKLY_OVERRIDE の両reducerが保存直後に必ず呼び出し、
+// 「マスタと値が一致するフィールドを個別変更として残さない」という不変条件(6.3節)を保証する
 
 // csvImport.ts
 interface StudentImportRow { attendanceNumber: number; name: string; }
@@ -411,8 +458,9 @@ interface AiClient {
 
 | コンポーネント | 主なprops | 対応F |
 |---|---|---|
-| `<WeeklyTimetableGrid>` | `classGroupId`, `weekStartDate`, `onChangeSlot(dayOfWeek, period, subjectId)` | F4 |
-| `<MemoInput>` | `student`, `subjectId`, `date`, `period`, `existingMemo`, `onSave(text, shareStatus)` | F5 |
+| `<WeeklyTimetableGrid>` | `weekStartDate`, `slots: { dayOfWeek, period, subjectId, classGroupId }[]`, `onChangeSlot(dayOfWeek, period, { subjectId, classGroupId })` | F4(教員1人につき1つの時間割を表示。`classGroupId`は各マスの表示用でありprops側での絞り込みは行わない。週次の個別変更では`subjectId`・`classGroupId`をそれぞれ独立に変更できる) |
+| `<TimetableMasterGrid>` | `mode: "bulk" \| "perSlot"`, `bulkClassGroupId`, `slots: { dayOfWeek, period, subjectId, classGroupId }[]`, `onChangeMode(mode)`, `onChangeSlot(dayOfWeek, period, { subjectId, classGroupId })` | F3(`<WeeklyTimetableGrid>`とはprops形状は似るが別コンポーネント。編集不可のF4と異なり全マス編集可能で、`mode`に応じて画面上部のクラス選択とマスごとのクラス選択の表示を切り替える責務を持つ。`mode`を`"bulk"`から`"perSlot"`へ、またはその逆へ変更しても`slots`自体は書き換えない(表示の出し分けのみ)) |
+| `<MemoInput>` | `student`, `subjectId`, `date`, `period`, `existingMemo`, `onSave(text, shareStatus)` | F5(初期状態は氏名のみの折りたたみ行。タップ/クリックで展開すると内部でTextarea・Toggle・保存ボタンを表示する。展開状態はコンポーネント内のローカルUI状態で、複数行を同時に展開できる。`existingMemo`がある場合は折りたたみ状態でも「入力済み」の印を表示する) |
 | `<StudentMemoList>` | `studentId`, `sortMode: "date" \| "subject"`, `onToggleShareStatus(memoId)` | F6 |
 | `<CommentGenerationPanel>` | `student`, `hasApiKey: boolean`, `onGenerated(comment)` | F7, F8 |
 | `<ConfirmDialog>` | `message`, `onConfirm()`, `onCancel()` | F10、年度末削除ほか共通 |
@@ -459,10 +507,21 @@ class ImportTooLargeError extends AppError { readonly code = "import/too-large";
 
 ```ts
 // action: SAVE_TIMETABLE_MASTER
-// payload: { classGroupId, slots: {dayOfWeek, period, subjectId}[], baseDate: ISODate | null }
+// payload: { slots: {dayOfWeek, period, subjectId, classGroupId}[], baseDate: ISODate | null }
 ```
 
+`classGroupId`はマスタが教員1人につき1つ(教科担任制対応、4.1節)であるため、スロットごとに保持する。一括モード(画面上部で選択した1つのクラス)・教科担任制モード(マスごとに選択)のどちらで入力しても、reducerに渡る`payload`の形は同じであり、モードの違いはUI層(`features/timetable/TimetableMasterPage.tsx`)のみで吸収する。
+
 reducerは`payload.baseDate`が`null`または空文字列の場合、このactionを**まるごと無視**し(状態を一切変更せず)、`ValidationError`相当の結果をUIに返す。曜日・時限の割当だけを部分的に保存することは、reducerの実装上そもそもできない構造にする(スロットの配列と起算日を分離した別々のactionにしない)。
+
+`SAVE_TIMETABLE_MASTER`の保存が成功した直後、reducerは必ず`domain/timetable.ts`の`pruneRedundantOverrides({ masterSlots, overrides })`を呼び出し、`weeklyTimetableOverrides`を更新後の値に置き換える。これは各overrideの`subjectId`・`classGroupId`をフィールド単位でマスタの新しい値と比較し、一致したフィールドをnullへ戻す処理であり、単純な行削除ではない(4.1節)。両フィールドがnullになった行だけが配列から取り除かれる。これにより、マスタの変更によって既存の週次個別変更(F4)の一部または全部がマスタの値と一致してしまった場合、一致した分だけが自動的に取り消される。
+
+```ts
+// action: SAVE_WEEKLY_OVERRIDE
+// payload: { weekStartDate, dayOfWeek, period, subjectId: string | null, classGroupId: string | null }
+```
+
+`payload`の`subjectId`・`classGroupId`は、UI(週次時間割画面のマス編集モーダル)がそれぞれ独立に決定する。モーダルを開いた時点の表示値(実効科目・実効クラス、4.2節)から実際に変更されたフィールドだけを非nullで送り、変更していないフィールドはnullを送る(=「このフィールドは上書きしない」の意思表示)。reducerはフィールドごとに、対応する`TimetableMasterSlot`の現在値と一致するかを確認し、一致するフィールドはnullに強制する(たとえUIが誤って非nullで送ってきても、マスタと同じ値でoverrideを作らせない)。保存後に両フィールドがnullになる場合は`WeeklyTimetableOverride`を作成・更新せず、既存レコードがあれば削除する(=「マスタの内容に戻す」と同じ結果)。どちらか一方でも非nullが残る場合は、そのフィールドだけを持つレコードとして作成・更新する。
 
 ### 6.4 セキュリティ方針
 
@@ -494,7 +553,7 @@ reducerは`payload.baseDate`が`null`または空文字列の場合、このacti
 
 ### 7.2 フェーズ1の重点対象
 
-- `pseudonym.ts`: 学年・組番号・出席番号の桁境界で仮名コードが衝突しないこと。逆引きが正しい生徒に解決されること。
+- `pseudonym.ts`: 学年・組番号・出席番号の桁境界で仮名コードが衝突しないこと。逆引きが正しい生徒に解決されること。学年が`"特支"`の場合にコードの学年部分が`"特"`になること、`"特"`から始まるコードの逆引きが`grade === "特支"`のクラスに正しく解決されることも検証する。
 - `week.ts`: 起算日を含む週が「第1週」になること、年またぎ・うるう年をまたぐ週番号計算、起算日より前の日付を渡した場合の挙動。
 - `timetable.ts`: 週次上書きがある場合はそちらが優先され、ない場合はマスタにフォールバックすること。
 - `csvImport.ts`: 氏名/出席番号欠落行、出席番号重複行が正しくエラー行として分離されること。
