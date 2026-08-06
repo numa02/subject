@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>所感生成・編集画面 モック</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    /* design-system.md グレースケール */
+    --gray-0: #FFFFFF;
+    --gray-50: #F7F7F8;
+    --gray-100: #EEEEEF;
+    --gray-200: #E0E0E2;
+    --gray-300: #C7C7CB;
+    --gray-400: #A0A0A6;
+    --gray-450: #919199;
+    --gray-500: #74747B;
+    --gray-600: #57575E;
+    --gray-700: #3A3A40;
+    --gray-800: #242428;
+    --gray-900: #121214;
+
+    /* 状態色 */
+    --color-success: #1C8655;
+    --color-success-bg: #E6F4EC;
+    --color-warning: #9F690B;
+    --color-warning-bg: #FBF0DD;
+    --color-error: #C4392B;
+    --color-error-bg: #FBEAE8;
+    --color-info: #2563A6;
+    --color-info-bg: #E8F0F9;
+
+    /* Primary/Secondary/Accentは design-system.md で「未定」のため、
+       このモックでは新規トークンを作らずグレースケール(gray-900)で代用する */
+
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-full: 9999px;
+
+    --shadow-sm: 0 1px 2px rgba(18, 18, 20, 0.06);
+    --shadow-md: 0 4px 12px rgba(18, 18, 20, 0.10);
+    --shadow-lg: 0 12px 32px rgba(18, 18, 20, 0.14);
+
+    --focus-ring-color: #121214;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+      "Noto Sans JP", "Yu Gothic UI", Roboto, "Segoe UI", sans-serif;
+    background-color: var(--gray-50);
+    color: var(--gray-800);
+  }
+
+  .focus-ring:focus-visible {
+    outline: 2px solid var(--focus-ring-color);
+    outline-offset: 2px;
+  }
+
+  body.mode-key .panel-nokey { display: none; }
+  body.mode-nokey .panel-key { display: none; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner { animation: spin 0.8s linear infinite; }
+</style>
+</head>
+<body class="min-h-screen mode-key">
+
+<!-- ==================== ヘッダー(全体レイアウト・共通ナビゲーション) ==================== -->
+<header class="sticky top-0 z-30 bg-white border-b" style="border-color: var(--gray-100);">
+  <div class="max-w-[1440px] mx-auto px-4 md:px-6">
+    <div class="h-16 flex items-center justify-between gap-4">
+      <!-- ロゴ + クラス切替 -->
+      <div class="flex items-center gap-4 md:gap-6 min-w-0">
+        <span class="text-lg font-bold whitespace-nowrap" style="color: var(--gray-900);">きょうしつノート</span>
+
+        <label class="hidden sm:flex items-center gap-2 min-w-0">
+          <span class="text-sm shrink-0" style="color: var(--gray-500);">クラス</span>
+          <select class="focus-ring text-sm font-medium rounded-md border px-3 py-1.5 bg-white truncate"
+                  style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);">
+            <option>3年2組</option>
+            <option>3年1組</option>
+            <option>3年3組</option>
+            <option>ひまわり組</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- デスクトップナビ -->
+      <nav class="hidden lg:flex items-center gap-1 text-sm">
+        <div class="flex items-center gap-1 px-2 py-1.5 rounded-md" style="background-color: var(--gray-100);">
+          <a href="#" class="px-3 py-1 rounded-md" style="color: var(--gray-600);">週次時間割</a>
+          <a href="#" class="px-3 py-1 rounded-md" style="color: var(--gray-600);">時間割マスタ</a>
+        </div>
+        <div class="flex items-center gap-1 px-2 py-1.5 ml-1 rounded-md" style="background-color: var(--gray-100);">
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">授業記録</a>
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">生徒別メモ</a>
+          <a href="#" class="px-3 py-1 rounded-md font-medium bg-white shadow-sm" style="color: var(--gray-900);">所感生成</a>
+        </div>
+        <div class="flex items-center gap-1 px-2 py-1.5 ml-1">
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">クラス管理</a>
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">生徒名簿</a>
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">設定</a>
+        </div>
+      </nav>
+
+      <!-- タブレット/モバイル: ハンバーガー -->
+      <button class="lg:hidden focus-ring p-2 rounded-md hover:bg-gray-100" aria-label="メニューを開く" onclick="document.getElementById('mobileNav').classList.toggle('hidden')">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" style="color: var(--gray-800);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- モバイル/タブレット用ドロップダウンナビ -->
+    <nav id="mobileNav" class="hidden lg:hidden pb-4 flex flex-col gap-1 text-sm">
+      <div class="sm:hidden flex items-center gap-2 px-3 py-2">
+        <span class="text-sm" style="color: var(--gray-500);">クラス</span>
+        <select class="focus-ring flex-1 text-sm font-medium rounded-md border px-3 py-1.5 bg-white"
+                style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);">
+          <option>3年2組</option>
+          <option>3年1組</option>
+          <option>3年3組</option>
+          <option>ひまわり組</option>
+        </select>
+      </div>
+      <span class="px-3 pt-2 pb-1 text-xs font-medium" style="color: var(--gray-500);">時間割</span>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">週次時間割</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">時間割マスタ設定</a>
+      <span class="px-3 pt-3 pb-1 text-xs font-medium" style="color: var(--gray-500);">メモ・所感</span>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">授業記録</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">生徒別メモ一覧</a>
+      <a href="#" class="px-3 py-2 rounded-md font-medium" style="background-color: var(--gray-100); color: var(--gray-900);">所感生成・編集</a>
+      <span class="px-3 pt-3 pb-1 text-xs font-medium" style="color: var(--gray-500);">管理</span>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">クラス管理</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">生徒名簿</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">設定</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ==================== メインコンテンツ ==================== -->
+<main class="max-w-[1200px] mx-auto px-4 md:px-6 py-8">
+
+  <div class="flex flex-wrap items-start justify-between gap-4 mb-1">
+    <h1 class="text-3xl font-bold" style="color: var(--gray-900);">所感生成・編集</h1>
+    <!-- モック確認用: APIキー有無のフロー切り替え(実装には含めない) -->
+    <div class="flex items-center gap-2 shrink-0">
+      <span id="modeLabelKey" class="text-xs font-medium" style="color: var(--gray-900);">見本: APIキー設定済み</span>
+      <button id="modeToggleBtn" type="button" role="switch" aria-checked="false"
+              class="focus-ring relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors"
+              style="background-color: var(--gray-300); border-radius: var(--radius-full);" onclick="toggleKeyMode()">
+        <span id="modeToggleKnob" class="inline-block h-4 w-4 translate-x-1 transform rounded-full bg-white transition-transform" style="border-radius: var(--radius-full);"></span>
+      </button>
+      <span id="modeLabelNoKey" class="text-xs font-medium" style="color: var(--gray-500);">見本: APIキー未設定</span>
+    </div>
+  </div>
+  <p class="text-sm mb-6" style="color: var(--gray-500);">指定期間のメモをもとに所感の下書きを作成し、確認・編集してから保存します。</p>
+
+  <div class="lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start">
+
+    <!-- 左カラム: 生成条件 + 生成結果/プロンプト -->
+    <div>
+      <!-- 生成条件フォーム -->
+      <section class="mb-6 p-5 rounded-lg border bg-white" style="border-color: var(--gray-200); border-radius: var(--radius-md);">
+        <h2 class="text-lg font-bold mb-4" style="color: var(--gray-900);">生成条件</h2>
+
+        <label class="block mb-4">
+          <span class="block text-sm font-medium mb-1.5" style="color: var(--gray-700);">生徒</span>
+          <select id="studentSelect" class="focus-ring w-full text-base px-3 py-2.5 rounded-md border bg-white"
+                  style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);" onchange="onConditionChange()">
+            <option>佐藤 花子</option>
+            <option>鈴木 太郎</option>
+            <option>高橋 陽子</option>
+            <option>田中 健一</option>
+            <option>伊藤 美咲</option>
+          </select>
+        </label>
+
+        <div class="flex gap-3 mb-4">
+          <label class="block flex-1">
+            <span class="block text-sm font-medium mb-1.5" style="color: var(--gray-700);">開始日</span>
+            <input id="startDate" type="date" value="2026-08-03" class="focus-ring w-full text-base px-3 py-2.5 rounded-md border bg-white"
+                   style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);" onchange="onConditionChange()">
+          </label>
+          <label class="block flex-1">
+            <span class="block text-sm font-medium mb-1.5" style="color: var(--gray-700);">終了日</span>
+            <input id="endDate" type="date" value="2026-08-07" class="focus-ring w-full text-base px-3 py-2.5 rounded-md border bg-white"
+                   style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);" onchange="onConditionChange()">
+          </label>
+        </div>
+
+        <label class="block mb-1 max-w-[160px]">
+          <span class="block text-sm font-medium mb-1.5" style="color: var(--gray-700);">目安の文字数</span>
+          <input id="targetLength" type="number" value="150" min="1" class="focus-ring w-full text-base px-3 py-2.5 rounded-md border bg-white"
+                 style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);">
+        </label>
+
+        <p id="memoCountInfo" class="text-xs mt-3" style="color: var(--gray-500);"></p>
+      </section>
+
+      <!-- APIキー設定済み: 生成結果 -->
+      <section class="panel-key mb-6 p-5 rounded-lg border bg-white" style="border-color: var(--gray-200); border-radius: var(--radius-md);">
+        <h2 class="text-lg font-bold mb-3" style="color: var(--gray-900);">AIで生成(直接生成)</h2>
+        <div id="keyEmptyMsg" class="hidden text-sm px-3 py-2 rounded-md mb-3" style="background-color: var(--gray-100); color: var(--gray-600); border-radius: var(--radius-sm);">
+          送信可能なメモが存在しません。下の編集エリアに直接入力することもできます。
+        </div>
+        <div id="keyConsentBanner" class="hidden text-sm px-3 py-2 rounded-md mb-3 flex items-start gap-2" style="background-color: var(--color-warning-bg); color: var(--gray-800); border-radius: var(--radius-sm);">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0 mt-0.5" style="color: var(--color-warning);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg>
+          <span>共有するメモが仮名化された状態で外部のAIサービスに送信されます</span>
+        </div>
+        <div id="keyErrorBanner" class="hidden text-sm px-3 py-2 rounded-md mb-3 flex items-start gap-2" style="background-color: var(--color-error-bg); color: var(--gray-800); border-radius: var(--radius-sm);">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0 mt-0.5" style="color: var(--color-error);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.007v.008H12v-.008ZM21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          <span>認証エラーが発生しました。APIキーの設定を確認してください。所感は保存されていません。</span>
+        </div>
+        <button id="generateBtn" class="focus-ring text-sm font-medium px-5 py-2.5 rounded-md hover:opacity-90 inline-flex items-center gap-2"
+                style="background-color: var(--gray-900); color: white; border-radius: var(--radius-sm);" onclick="runGenerate()">
+          <svg id="generateSpinner" class="spinner w-4 h-4 hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+          <span id="generateBtnLabel">生成</span>
+        </button>
+        <button class="focus-ring text-xs ml-3 hover:underline" style="color: var(--gray-500);" onclick="simulateAiError()">(見本: エラーを試す)</button>
+      </section>
+
+      <!-- APIキー未設定: プロンプトコピー運用 -->
+      <section class="panel-nokey mb-6 p-5 rounded-lg border bg-white" style="border-color: var(--gray-200); border-radius: var(--radius-md);">
+        <h2 class="text-lg font-bold mb-3" style="color: var(--gray-900);">プロンプトをコピーして外部AIへ</h2>
+        <div id="nokeyEmptyMsg" class="hidden text-sm px-3 py-2 rounded-md mb-3" style="background-color: var(--gray-100); color: var(--gray-600); border-radius: var(--radius-sm);">
+          送信可能なメモが存在しません。下の編集エリアに直接入力することもできます。
+        </div>
+        <div id="promptWrap" class="hidden">
+          <textarea id="promptArea" readonly rows="8" class="focus-ring w-full text-sm px-3 py-2.5 rounded-md border bg-white font-mono"
+                    style="border-color: var(--gray-450); color: var(--gray-700); border-radius: var(--radius-sm);"></textarea>
+          <button class="focus-ring mt-2 text-sm font-medium px-4 py-2 rounded-md border hover:bg-gray-50"
+                  style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);" onclick="copyPrompt()">プロンプトをコピー</button>
+          <span id="copyDone" class="hidden ml-2 text-sm" style="color: var(--color-success);">コピーしました</span>
+
+          <label class="block mt-5">
+            <span class="block text-sm font-medium mb-1.5" style="color: var(--gray-700);">外部AIから得た所感文を貼り付け</span>
+            <textarea id="pasteArea" rows="5" class="focus-ring w-full text-sm px-3 py-2.5 rounded-md border bg-white"
+                      style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);"></textarea>
+          </label>
+          <div class="flex items-center gap-2 mt-2">
+            <button class="focus-ring text-sm font-medium px-4 py-2 rounded-md hover:opacity-90"
+                    style="background-color: var(--gray-900); color: white; border-radius: var(--radius-sm);" onclick="importPasted()">編集エリアに取り込む</button>
+            <button class="focus-ring text-xs hover:underline" style="color: var(--gray-500);" onclick="fillPasteDemo(true)">(見本: 仮名コードを含む応答)</button>
+            <button class="focus-ring text-xs hover:underline" style="color: var(--gray-500);" onclick="fillPasteDemo(false)">(見本: 仮名コードが見つからない応答)</button>
+          </div>
+
+          <div id="pasteWarning" class="hidden mt-3 text-sm px-3 py-2 rounded-md" style="background-color: var(--color-warning-bg); color: var(--gray-800); border-radius: var(--radius-sm);">
+            <div class="flex items-start gap-2 mb-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0 mt-0.5" style="color: var(--color-warning);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg>
+              <span>仮名コードが見つからないため実名へ正しく置き換えられていない可能性があります</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button class="focus-ring text-sm font-medium px-3 py-1.5 rounded-md hover:opacity-90" style="background-color: var(--gray-900); color: white; border-radius: var(--radius-sm);" onclick="importPasted(true)">確認のうえ取り込む</button>
+              <button class="focus-ring text-sm font-medium px-3 py-1.5 rounded-md border hover:bg-gray-50" style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);" onclick="document.getElementById('pasteWarning').classList.add('hidden')">キャンセル</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 右カラム: 編集エリア + 保存 -->
+    <div class="lg:sticky lg:top-24">
+      <section class="p-5 rounded-lg border bg-white" style="border-color: var(--gray-200); border-radius: var(--radius-md);">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-lg font-bold" style="color: var(--gray-900);">所感の編集</h2>
+          <span id="sourceBadge" class="hidden inline-block px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);"></span>
+        </div>
+        <textarea id="editArea" rows="10" placeholder="ここに直接入力して手動作成することもできます" class="focus-ring w-full text-base px-3 py-2.5 rounded-md border bg-white"
+                  style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm); line-height: 1.7;" oninput="onEditInput()"></textarea>
+        <p id="charCount" class="text-xs mt-2" style="color: var(--gray-500);">0文字(目安150文字)</p>
+
+        <div class="flex items-center gap-3 mt-4">
+          <button class="focus-ring text-sm font-medium px-5 py-2.5 rounded-md hover:opacity-90"
+                  style="background-color: var(--gray-900); color: white; border-radius: var(--radius-sm);" onclick="saveComment()">保存</button>
+          <span id="saveDone" class="hidden text-sm" style="color: var(--color-success);">所感を保存しました</span>
+        </div>
+      </section>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  var PSEUDONYM = { "佐藤 花子": "3-02-01", "鈴木 太郎": "3-02-02", "高橋 陽子": "3-02-03", "田中 健一": "3-02-04", "伊藤 美咲": "3-02-05" };
+  var MEMOS_BY_STUDENT = {
+    "佐藤 花子": [
+      { date: "2026-08-03", subject: "国語", shared: true, text: "音読の姿勢が良く、大きな声で発表できていた。" },
+      { date: "2026-08-03", subject: "算数", shared: true, text: "文章題を粘り強く考えていた。" },
+      { date: "2026-08-04", subject: "国語", shared: false, text: "友達とのやり取りで少し感情的になる場面があった。" },
+      { date: "2026-08-05", subject: "理科", shared: true, text: "実験の観察記録を丁寧にまとめていた。" },
+      { date: "2026-08-05", subject: "国語", shared: true, text: "漢字テストの見直しを自分から行っていた。" },
+      { date: "2026-08-06", subject: "算数", shared: true, text: "計算ミスが多かったが、諦めずに解き直していた。" }
+    ],
+    "鈴木 太郎": [],
+    "高橋 陽子": [
+      { date: "2026-08-04", subject: "社会", shared: true, text: "地図記号への興味が強く、質問が多かった。" }
+    ],
+    "田中 健一": [],
+    "伊藤 美咲": []
+  };
+
+  var editSource = null; // "ai-direct" | "ai-pasted" | "manual"
+  var typingIsManual = true;
+
+  function sharedMemosInRange() {
+    var student = document.getElementById('studentSelect').value;
+    var start = document.getElementById('startDate').value;
+    var end = document.getElementById('endDate').value;
+    return (MEMOS_BY_STUDENT[student] || []).filter(function (m) {
+      return m.shared && m.date >= start && m.date <= end;
+    });
+  }
+
+  function toggleKeyMode() {
+    var toKey = document.body.classList.contains('mode-nokey');
+    document.body.classList.toggle('mode-key', toKey);
+    document.body.classList.toggle('mode-nokey', !toKey);
+    document.getElementById('modeToggleBtn').setAttribute('aria-checked', String(!toKey));
+    document.getElementById('modeToggleBtn').style.backgroundColor = toKey ? 'var(--gray-300)' : 'var(--gray-900)';
+    document.getElementById('modeToggleKnob').style.transform = toKey ? 'translateX(0.25rem)' : 'translateX(1.25rem)';
+    document.getElementById('modeLabelKey').style.color = toKey ? 'var(--gray-900)' : 'var(--gray-500)';
+    document.getElementById('modeLabelNoKey').style.color = toKey ? 'var(--gray-500)' : 'var(--gray-900)';
+    onConditionChange();
+  }
+
+  function onConditionChange() {
+    var memos = sharedMemosInRange();
+    document.getElementById('memoCountInfo').textContent =
+      '指定期間内の「共有する」メモ: ' + memos.length + '件';
+
+    document.getElementById('keyEmptyMsg').classList.toggle('hidden', memos.length > 0);
+    document.getElementById('keyConsentBanner').classList.add('hidden');
+    document.getElementById('keyErrorBanner').classList.add('hidden');
+    document.getElementById('generateBtn').disabled = memos.length === 0;
+    document.getElementById('generateBtn').style.opacity = memos.length === 0 ? '0.5' : '1';
+
+    document.getElementById('nokeyEmptyMsg').classList.toggle('hidden', memos.length > 0);
+    document.getElementById('promptWrap').classList.toggle('hidden', memos.length === 0);
+    if (memos.length > 0) {
+      var student = document.getElementById('studentSelect').value;
+      var target = document.getElementById('targetLength').value || '150';
+      var lines = memos.map(function (m) { return '[' + m.date + ' ' + m.subject + '] ' + m.text; }).join('\n');
+      document.getElementById('promptArea').value =
+        '以下は生徒(仮名コード: ' + PSEUDONYM[student] + ')の授業メモです。これをもとに、目安' + target + '字程度の所見文を日本語で作成してください。\n\n' + lines;
+      document.getElementById('pasteWarning').classList.add('hidden');
+    }
+  }
+
+  function runGenerate() {
+    var memos = sharedMemosInRange();
+    if (memos.length === 0) return;
+
+    var btn = document.getElementById('generateBtn');
+    var label = document.getElementById('generateBtnLabel');
+    var spinner = document.getElementById('generateSpinner');
+    document.getElementById('keyErrorBanner').classList.add('hidden');
+    btn.disabled = true;
+    btn.style.opacity = '0.7';
+    spinner.classList.remove('hidden');
+    label.textContent = '生成中です';
+
+    setTimeout(function () {
+      spinner.classList.add('hidden');
+      label.textContent = '再生成';
+      btn.disabled = false;
+      btn.style.opacity = '1';
+      document.getElementById('keyConsentBanner').classList.remove('hidden');
+
+      var student = document.getElementById('studentSelect').value;
+      var summary = memos.map(function (m) { return m.subject + 'では' + m.text.replace(/。$/, ''); }).join('。また、') + '。';
+      var text = student + 'さんは、' + summary + '今後の成長が楽しみです。';
+      document.getElementById('editArea').value = text;
+      editSource = 'ai-direct';
+      typingIsManual = false;
+      updateEditMeta();
+    }, 1500);
+  }
+
+  function simulateAiError() {
+    document.getElementById('keyConsentBanner').classList.add('hidden');
+    document.getElementById('keyErrorBanner').classList.remove('hidden');
+  }
+
+  function copyPrompt() {
+    var text = document.getElementById('promptArea').value;
+    var done = document.getElementById('copyDone');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(function () {});
+    }
+    done.classList.remove('hidden');
+    clearTimeout(done._t);
+    done._t = setTimeout(function () { done.classList.add('hidden'); }, 2000);
+  }
+
+  function fillPasteDemo(withCode) {
+    var student = document.getElementById('studentSelect').value;
+    var code = PSEUDONYM[student];
+    if (withCode) {
+      document.getElementById('pasteArea').value =
+        code + 'さんは、授業に意欲的に取り組み、粘り強く課題に向き合う姿が見られました。今後の成長が楽しみです。';
+    } else {
+      document.getElementById('pasteArea').value =
+        'この生徒は、授業に意欲的に取り組み、粘り強く課題に向き合う姿が見られました。今後の成長が楽しみです。';
+    }
+  }
+
+  function importPasted(force) {
+    var student = document.getElementById('studentSelect').value;
+    var code = PSEUDONYM[student];
+    var text = document.getElementById('pasteArea').value;
+
+    if (text.indexOf(code) === -1 && !force) {
+      document.getElementById('pasteWarning').classList.remove('hidden');
+      return;
+    }
+    document.getElementById('pasteWarning').classList.add('hidden');
+
+    var replaced = text.split(code).join(student);
+    document.getElementById('editArea').value = replaced;
+    editSource = 'ai-pasted';
+    typingIsManual = false;
+    updateEditMeta();
+  }
+
+  function onEditInput() {
+    if (typingIsManual) {
+      editSource = 'manual';
+    }
+    updateEditMeta();
+  }
+
+  function updateEditMeta() {
+    var text = document.getElementById('editArea').value;
+    var target = document.getElementById('targetLength').value || '150';
+    document.getElementById('charCount').textContent = text.length + '文字(目安' + target + '文字)';
+
+    var badge = document.getElementById('sourceBadge');
+    var labels = { 'ai-direct': '直接生成', 'ai-pasted': 'コピペ運用', 'manual': '手動作成' };
+    if (editSource && labels[editSource]) {
+      badge.textContent = '作成方法: ' + labels[editSource];
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
+  }
+
+  function saveComment() {
+    var done = document.getElementById('saveDone');
+    done.classList.remove('hidden');
+    clearTimeout(done._t);
+    done._t = setTimeout(function () { done.classList.add('hidden'); }, 2500);
+  }
+
+  document.getElementById('editArea').addEventListener('focus', function () {
+    if (this.value === '') { typingIsManual = true; }
+  });
+
+  onConditionChange();
+</script>
+
+</body>
+</html>
