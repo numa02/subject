@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>週次時間割画面 モック</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    /* design-system.md グレースケール */
+    --gray-0: #FFFFFF;
+    --gray-50: #F7F7F8;
+    --gray-100: #EEEEEF;
+    --gray-200: #E0E0E2;
+    --gray-300: #C7C7CB;
+    --gray-400: #A0A0A6;
+    --gray-450: #919199;
+    --gray-500: #74747B;
+    --gray-600: #57575E;
+    --gray-700: #3A3A40;
+    --gray-800: #242428;
+    --gray-900: #121214;
+
+    /* 状態色 */
+    --color-success: #1C8655;
+    --color-success-bg: #E6F4EC;
+    --color-warning: #9F690B;
+    --color-warning-bg: #FBF0DD;
+    --color-error: #C4392B;
+    --color-error-bg: #FBEAE8;
+    --color-info: #2563A6;
+    --color-info-bg: #E8F0F9;
+
+    /* Primary/Secondary/Accentは design-system.md で「未定」のため、
+       このモックでは新規トークンを作らずグレースケール(gray-900)で代用する */
+
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-full: 9999px;
+
+    --shadow-sm: 0 1px 2px rgba(18, 18, 20, 0.06);
+    --shadow-md: 0 4px 12px rgba(18, 18, 20, 0.10);
+    --shadow-lg: 0 12px 32px rgba(18, 18, 20, 0.14);
+
+    --focus-ring-color: #121214;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+      "Noto Sans JP", "Yu Gothic UI", Roboto, "Segoe UI", sans-serif;
+    background-color: var(--gray-50);
+    color: var(--gray-800);
+  }
+
+  .focus-ring:focus-visible {
+    outline: 2px solid var(--focus-ring-color);
+    outline-offset: 2px;
+  }
+
+  .modal-open {
+    display: flex !important;
+  }
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- ==================== ヘッダー(全体レイアウト・共通ナビゲーション) ==================== -->
+<header class="sticky top-0 z-30 bg-white border-b" style="border-color: var(--gray-100);">
+  <div class="max-w-[1440px] mx-auto px-4 md:px-6">
+    <div class="h-16 flex items-center justify-between gap-4">
+      <!-- ロゴ + クラス切替 -->
+      <div class="flex items-center gap-4 md:gap-6 min-w-0">
+        <span class="text-lg font-bold whitespace-nowrap" style="color: var(--gray-900);">きょうしつノート</span>
+
+        <label class="hidden sm:flex items-center gap-2 min-w-0">
+          <span class="text-sm shrink-0" style="color: var(--gray-500);">クラス</span>
+          <select class="focus-ring text-sm font-medium rounded-md border px-3 py-1.5 bg-white truncate"
+                  style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);">
+            <option>3年2組</option>
+            <option>3年1組</option>
+            <option>ひまわり組</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- デスクトップナビ -->
+      <nav class="hidden lg:flex items-center gap-1 text-sm">
+        <div class="flex items-center gap-1 px-2 py-1.5 rounded-md" style="background-color: var(--gray-100);">
+          <a href="#" class="px-3 py-1 rounded-md font-medium bg-white shadow-sm" style="color: var(--gray-900);">週次時間割</a>
+          <a href="#" class="px-3 py-1 rounded-md" style="color: var(--gray-600);">時間割マスタ</a>
+        </div>
+        <div class="flex items-center gap-1 px-2 py-1.5 ml-1">
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">授業記録</a>
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">生徒別メモ</a>
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">所感生成</a>
+        </div>
+        <div class="flex items-center gap-1 px-2 py-1.5 ml-1">
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">クラス管理</a>
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">生徒名簿</a>
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">設定</a>
+        </div>
+      </nav>
+
+      <!-- タブレット/モバイル: ハンバーガー -->
+      <button id="navToggleBtn" class="lg:hidden focus-ring p-2 rounded-md hover:bg-gray-100" aria-label="メニューを開く" onclick="document.getElementById('mobileNav').classList.toggle('hidden')">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" style="color: var(--gray-800);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- モバイル/タブレット用ドロップダウンナビ -->
+    <nav id="mobileNav" class="hidden lg:hidden pb-4 flex flex-col gap-1 text-sm">
+      <div class="sm:hidden flex items-center gap-2 px-3 py-2">
+        <span class="text-sm" style="color: var(--gray-500);">クラス</span>
+        <select class="focus-ring flex-1 text-sm font-medium rounded-md border px-3 py-1.5 bg-white"
+                style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);">
+          <option>3年2組</option>
+          <option>3年1組</option>
+          <option>ひまわり組</option>
+        </select>
+      </div>
+      <span class="px-3 pt-2 pb-1 text-xs font-medium" style="color: var(--gray-500);">時間割</span>
+      <a href="#" class="px-3 py-2 rounded-md font-medium" style="background-color: var(--gray-100); color: var(--gray-900);">週次時間割</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">時間割マスタ設定</a>
+      <span class="px-3 pt-3 pb-1 text-xs font-medium" style="color: var(--gray-500);">メモ・所感</span>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">授業記録</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">生徒別メモ一覧</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">所感生成・編集</a>
+      <span class="px-3 pt-3 pb-1 text-xs font-medium" style="color: var(--gray-500);">管理</span>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">クラス管理</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">生徒名簿</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">設定</a>
+    </nav>
+  </div>
+</header>
+
+<!-- バックアップ促しバナー(F12・グローバル) -->
+<div id="backupBanner" class="border-b px-4 md:px-6 py-2.5" style="background-color: var(--color-info-bg); border-color: var(--gray-100);">
+  <div class="max-w-[1440px] mx-auto flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2 text-sm" style="color: var(--gray-800);">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" style="color: var(--color-info);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span>本日はまだバックアップ(エクスポート)をしていません。</span>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button class="focus-ring text-sm font-medium px-3 py-1 rounded-md hover:opacity-90" style="background-color: var(--gray-900); color: white; border-radius: var(--radius-sm);">今すぐバックアップ</button>
+      <button class="focus-ring p-1 rounded-md hover:bg-black/5" aria-label="バナーを閉じる" onclick="document.getElementById('backupBanner').remove()">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" style="color: var(--gray-600);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== メインコンテンツ ==================== -->
+<main class="max-w-[1440px] mx-auto px-4 md:px-6 py-8">
+
+  <h1 class="text-3xl font-bold mb-1" style="color: var(--gray-900);">週次時間割</h1>
+  <p class="text-sm mb-6" style="color: var(--gray-500);">あなたが担当する全クラス分をまとめた今週の時間割です(教科担任制の場合、マスごとにクラスが異なります)。マスを選ぶと、その週・そのマスだけの科目・クラスの変更ができます(例:代講で普段と違うクラスの授業を持つ場合)。時間割マスタ自体や他の週には影響しません。</p>
+
+  <!-- 週セレクタ -->
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-6 p-3 rounded-lg bg-white border" style="border-color: var(--gray-200); border-radius: var(--radius-md);">
+    <div class="flex items-center gap-2">
+      <button class="focus-ring flex items-center gap-1 text-sm font-medium px-3 py-2 rounded-md border hover:bg-gray-50"
+              style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        前週
+      </button>
+      <div class="text-center px-2">
+        <div class="text-lg font-bold" style="color: var(--gray-900);">8/3(月)〜8/7(金) <span class="font-medium" style="color: var(--gray-600);">第1週</span></div>
+      </div>
+      <button class="focus-ring flex items-center gap-1 text-sm font-medium px-3 py-2 rounded-md border hover:bg-gray-50"
+              style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);">
+        次週
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <label class="text-sm" style="color: var(--gray-500);">週を指定</label>
+      <input type="date" value="2026-08-03" class="focus-ring text-sm px-3 py-2 rounded-md border bg-white"
+             style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);">
+      <button class="focus-ring text-sm font-medium px-3 py-2 rounded-md hover:bg-gray-50 border"
+              style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);">
+        移動
+      </button>
+    </div>
+  </div>
+
+  <!-- 凡例 -->
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mb-3 text-xs" style="color: var(--gray-500);">
+    <span class="inline-flex items-center gap-1.5">
+      <span class="inline-flex items-center px-2 py-0.5 rounded font-medium" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">3年2組</span>
+      <span>= このマスの授業を受けるクラス(教科担任制ではマスごとに異なります)</span>
+    </span>
+    <span class="inline-flex items-center gap-1.5">
+      <span class="inline-flex items-center px-2 py-0.5 rounded font-medium" style="background-color: var(--color-info-bg); color: var(--gray-800); border-radius: var(--radius-sm);">変更あり</span>
+      <span>= マスタと異なる科目・クラスがこの週だけ設定されています(教科担任制の代講等)</span>
+    </span>
+  </div>
+
+  <!-- 週間時間割グリッド -->
+  <div class="rounded-lg border bg-white overflow-x-auto" style="border-color: var(--gray-200); border-radius: var(--radius-md);">
+    <table class="w-full min-w-[720px] border-collapse text-sm">
+      <thead>
+        <tr>
+          <th class="w-24 md:w-28 px-3 py-3 text-left font-medium border-b border-r" style="color: var(--gray-500); border-color: var(--gray-100); background-color: var(--gray-50);"></th>
+          <th class="px-3 py-3 text-center font-bold border-b" style="color: var(--gray-800); border-color: var(--gray-100); background-color: var(--gray-50);">月</th>
+          <th class="px-3 py-3 text-center font-bold border-b" style="color: var(--gray-800); border-color: var(--gray-100); background-color: var(--gray-50);">火</th>
+          <th class="px-3 py-3 text-center font-bold border-b" style="color: var(--gray-800); border-color: var(--gray-100); background-color: var(--gray-50);">水</th>
+          <th class="px-3 py-3 text-center font-bold border-b" style="color: var(--gray-800); border-color: var(--gray-100); background-color: var(--gray-50);">木</th>
+          <th class="px-3 py-3 text-center font-bold border-b" style="color: var(--gray-800); border-color: var(--gray-100); background-color: var(--gray-50);">金</th>
+        </tr>
+      </thead>
+      <tbody id="gridBody">
+        <!-- 1限 -->
+        <tr>
+          <td class="px-3 py-3 border-r border-b align-top" style="border-color: var(--gray-100);">
+            <div class="font-medium" style="color: var(--gray-700);">1限</div>
+            <div class="text-xs" style="color: var(--gray-500);">8:50-9:35</div>
+          </td>
+          <td class="border-b p-1.5" style="border-color: var(--gray-100);">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50" style="border-radius: var(--radius-sm);" onclick="openCellModal('月','1限','国語','8:50-9:35','3年2組',false)">
+              <span class="block" style="color: var(--gray-800);">国語</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">3年2組</span>
+            </button>
+          </td>
+          <td class="border-b p-1.5" style="border-color: var(--gray-100);">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50" style="border-radius: var(--radius-sm);" onclick="openCellModal('火','1限','算数','8:50-9:35','3年1組',false)">
+              <span class="block" style="color: var(--gray-800);">算数</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">3年1組</span>
+            </button>
+          </td>
+          <td class="border-b p-1.5" style="border-color: var(--gray-100);">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50" style="border-radius: var(--radius-sm);" onclick="openCellModal('水','1限','理科','8:50-9:35','3年2組',false)">
+              <span class="block" style="color: var(--gray-800);">理科</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">3年2組</span>
+            </button>
+          </td>
+          <td class="border-b p-1.5" style="border-color: var(--gray-100);">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50" style="border-radius: var(--radius-sm);" onclick="openCellModal('木','1限','社会','8:50-9:35','3年2組',false)">
+              <span class="block" style="color: var(--gray-800);">社会</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">3年2組</span>
+            </button>
+          </td>
+          <td class="border-b p-1.5" style="border-color: var(--gray-100);">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50" style="border-radius: var(--radius-sm);" onclick="openCellModal('金','1限','国語','8:50-9:35','3年2組',false)">
+              <span class="block" style="color: var(--gray-800);">国語</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">3年2組</span>
+            </button>
+          </td>
+        </tr>
+        <!-- 2限 -->
+        <tr>
+          <td class="px-3 py-3 border-r border-b align-top" style="border-color: var(--gray-100);">
+            <div class="font-medium" style="color: var(--gray-700);">2限</div>
+            <div class="text-xs" style="color: var(--gray-500);">9:45-10:30</div>
+          </td>
+          <td class="border-b p-1.5" style="border-color: var(--gray-100);">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50" style="border-radius: var(--radius-sm);" onclick="openCellModal('月','2限','算数','9:45-10:30','3年2組',false)">
+              <span class="block" style="color: var(--gray-800);">算数</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">3年2組</span>
+            </button>
+          </td>
+          <td class="border-b p-1.5" style="border-color: var(--gray-100);">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50 ring-1" style="border-radius: var(--radius-sm); --tw-ring-color: var(--gray-200);" onclick="openCellModal('火','2限','体育','9:45-10:30','3年2組',true,'算数','3年2組')">
+              <span class="block" style="color: var(--gray-800);">体育</span>
+              <span class="inline-flex items-center gap-1 mt-1">
+                <span class="inline-block px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">3年2組</span>
+                <span class="inline-block px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--color-info-bg); color: var(--gray-800); border-radius: var(--radius-sm);">変更あり</span>
+              </span>
+            </button>
+          </td>
+          <td class="border-b p-1.5" style="border-color: var(--gray-100);">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50" style="border-radius: var(--radius-sm);" onclick="openCellModal('水','2限','算数','9:45-10:30','3年2組',false)">
+              <span class="block" style="color: var(--gray-800);">算数</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">3年2組</span>
+            </button>
+          </td>
+          <td class="border-b p-1.5" style="border-color: var(--gray-100);">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50" style="border-radius: var(--radius-sm);" onclick="openCellModal('木','2限','図工','9:45-10:30','3年2組',false)">
+              <span class="block" style="color: var(--gray-800);">図工</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">3年2組</span>
+            </button>
+          </td>
+          <td class="border-b p-1.5" style="border-color: var(--gray-100);">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50" style="border-radius: var(--radius-sm);" onclick="openCellModal('金','2限','算数','9:45-10:30','3年2組',false)">
+              <span class="block" style="color: var(--gray-800);">算数</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">3年2組</span>
+            </button>
+          </td>
+        </tr>
+        <!-- 3限 -->
+        <tr>
+          <td class="px-3 py-3 border-r border-b align-top" style="border-color: var(--gray-100);">
+            <div class="font-medium" style="color: var(--gray-700);">3限</div>
+            <div class="text-xs" style="color: var(--gray-500);">10:40-11:25</div>
+          </td>
+          <td class="border-b p-1.5" style="border-color: var(--gray-100);">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50" style="border-radius: var(--radius-sm);" onclick="openCellModal('月','3限','理科','10:40-11:25','3年2組',false)">
+              <span class="block" style="color: var(--gray-800);">理科</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">3年2組</span>
+            </button>
+          </td>
+          <td class="border-b p-1.5" style="border-color: var(--gray-100);">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50 ring-1" style="border-radius: var(--radius-sm); --tw-ring-color: var(--gray-200);" onclick="openCellModal('火','3限','国語','10:40-11:25','3年3組',true,'国語','3年2組')">
+              <span class="block" style="color: var(--gray-800);">国語</span>
+              <span class="inline-flex items-center gap-1 mt-1">
+                <span class="inline-block px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">3年3組</span>
+                <span class="inline-block px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--color-info-bg); color: var(--gray-800); border-radius: var(--radius-sm);">変更あり</span>
+              </span>
+            </button>
+          </td>
+          <td class="border-b p-1.5" style="border-color: var(--gray-100);">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50" style="border-radius: var(--radius-sm);" onclick="openCellModal('水','3限','音楽','10:40-11:25','ひまわり組',false)">
+              <span class="block" style="color: var(--gray-800);">音楽</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">ひまわり組</span>
+            </button>
+          </td>
+          <td class="border-b p-1.5" style="border-color: var(--gray-100);">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50" style="border-radius: var(--radius-sm);" onclick="openCellModal('木','3限','国語','10:40-11:25','3年1組',false)">
+              <span class="block" style="color: var(--gray-800);">国語</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">3年1組</span>
+            </button>
+          </td>
+          <td class="border-b p-1.5" style="border-color: var(--gray-100);">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50" style="border-radius: var(--radius-sm);" onclick="openCellModal('金','3限','体育','10:40-11:25','3年1組',false)">
+              <span class="block" style="color: var(--gray-800);">体育</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">3年1組</span>
+            </button>
+          </td>
+        </tr>
+        <!-- 4限 -->
+        <tr>
+          <td class="px-3 py-3 border-r border-b align-top" style="border-color: var(--gray-100);">
+            <div class="font-medium" style="color: var(--gray-700);">4限</div>
+            <div class="text-xs" style="color: var(--gray-500);">11:35-12:20</div>
+          </td>
+          <td class="border-b p-1.5" style="border-color: var(--gray-100);">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50" style="border-radius: var(--radius-sm);" onclick="openCellModal('月','4限','社会','11:35-12:20','3年2組',false)">
+              <span class="block" style="color: var(--gray-800);">社会</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">3年2組</span>
+            </button>
+          </td>
+          <td class="border-b p-1.5" style="border-color: var(--gray-100);">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50" style="border-radius: var(--radius-sm);" onclick="openCellModal('火','4限','家庭科','11:35-12:20','3年2組',false)">
+              <span class="block" style="color: var(--gray-800);">家庭科</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">3年2組</span>
+            </button>
+          </td>
+          <td class="border-b p-1.5" style="border-color: var(--gray-100);">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50" style="border-radius: var(--radius-sm);" onclick="openCellModal('水','4限','国語','11:35-12:20','3年2組',false)">
+              <span class="block" style="color: var(--gray-800);">国語</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">3年2組</span>
+            </button>
+          </td>
+          <td class="border-b p-1.5" style="border-color: var(--gray-100);">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50" style="border-radius: var(--radius-sm);" onclick="openCellModal('木','4限','算数','11:35-12:20','3年2組',false)">
+              <span class="block" style="color: var(--gray-800);">算数</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">3年2組</span>
+            </button>
+          </td>
+          <td class="border-b p-1.5" style="border-color: var(--gray-100);">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50" style="border-radius: var(--radius-sm);" onclick="openCellModal('金','4限','理科','11:35-12:20','3年2組',false)">
+              <span class="block" style="color: var(--gray-800);">理科</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">3年2組</span>
+            </button>
+          </td>
+        </tr>
+        <!-- 5限 -->
+        <tr>
+          <td class="px-3 py-3 border-r border-b align-top" style="border-color: var(--gray-100);">
+            <div class="font-medium" style="color: var(--gray-700);">5限</div>
+            <div class="text-xs" style="color: var(--gray-500);">13:15-14:00</div>
+          </td>
+          <td class="border-b p-1.5" style="border-color: var(--gray-100);">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50" style="border-radius: var(--radius-sm);" onclick="openCellModal('月','5限','体育','13:15-14:00','3年2組',false)">
+              <span class="block" style="color: var(--gray-800);">体育</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">3年2組</span>
+            </button>
+          </td>
+          <td class="border-b p-1.5" style="border-color: var(--gray-100);">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50" style="border-radius: var(--radius-sm);" onclick="openCellModal('火','5限','算数','13:15-14:00','3年1組',false)">
+              <span class="block" style="color: var(--gray-800);">算数</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">3年1組</span>
+            </button>
+          </td>
+          <td class="border-b p-1.5" style="border-color: var(--gray-100);">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50" style="border-radius: var(--radius-sm);" onclick="openCellModal('水','5限','総合','13:15-14:00','3年2組',false)">
+              <span class="block" style="color: var(--gray-800);">総合</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">3年2組</span>
+            </button>
+          </td>
+          <td class="border-b p-1.5" style="border-color: var(--gray-100);">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50" style="border-radius: var(--radius-sm);" onclick="openCellModal('木','5限','道徳','13:15-14:00','3年2組',false)">
+              <span class="block" style="color: var(--gray-800);">道徳</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">3年2組</span>
+            </button>
+          </td>
+          <td class="border-b p-1.5" style="border-color: var(--gray-100);">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50" style="border-radius: var(--radius-sm);" onclick="openCellModal('金','5限','図工','13:15-14:00','3年2組',false)">
+              <span class="block" style="color: var(--gray-800);">図工</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">3年2組</span>
+            </button>
+          </td>
+        </tr>
+        <!-- 6限 -->
+        <tr>
+          <td class="px-3 py-3 border-r align-top" style="border-color: var(--gray-100);">
+            <div class="font-medium" style="color: var(--gray-700);">6限</div>
+            <div class="text-xs" style="color: var(--gray-500);">14:10-14:55</div>
+          </td>
+          <td class="p-1.5">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50" style="border-radius: var(--radius-sm);" onclick="openCellModal('月','6限','英語','14:10-14:55','3年1組',false)">
+              <span class="block" style="color: var(--gray-800);">英語</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">3年1組</span>
+            </button>
+          </td>
+          <td class="p-1.5">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50" style="border-radius: var(--radius-sm);" onclick="openCellModal('火','6限','未設定','14:10-14:55','',false)">
+              <span style="color: var(--gray-400);">—</span>
+            </button>
+          </td>
+          <td class="p-1.5">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50" style="border-radius: var(--radius-sm);" onclick="openCellModal('水','6限','英語','14:10-14:55','3年1組',false)">
+              <span class="block" style="color: var(--gray-800);">英語</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">3年1組</span>
+            </button>
+          </td>
+          <td class="p-1.5">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50" style="border-radius: var(--radius-sm);" onclick="openCellModal('木','6限','未設定','14:10-14:55','',false)">
+              <span style="color: var(--gray-400);">—</span>
+            </button>
+          </td>
+          <td class="p-1.5">
+            <button class="focus-ring w-full h-full min-h-[64px] rounded-md px-2 py-2 text-left hover:bg-gray-50" style="border-radius: var(--radius-sm);" onclick="openCellModal('金','6限','総合','14:10-14:55','3年2組',false)">
+              <span class="block" style="color: var(--gray-800);">総合</span>
+              <span class="inline-block mt-1 px-1.5 py-0.5 text-xs font-medium rounded" style="background-color: var(--gray-100); color: var(--gray-700); border-radius: var(--radius-sm);">3年2組</span>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="text-xs mt-3" style="color: var(--gray-500);">タブレット幅では表を横スクロールできます(列は間引かれません)。</p>
+
+</main>
+
+<!-- ==================== マス編集モーダル(F4) ==================== -->
+<div id="cellModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 px-4" onclick="if(event.target===this) closeCellModal()">
+  <div class="w-full max-w-md bg-white rounded-lg p-6" style="border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);">
+    <div class="flex items-start justify-between mb-4">
+      <h2 id="modalTitle" class="text-xl font-bold" style="color: var(--gray-900);">8/4(火) 2限のマスを編集</h2>
+      <button class="focus-ring p-1 rounded-md hover:bg-gray-100" aria-label="閉じる" onclick="closeCellModal()">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" style="color: var(--gray-600);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <p id="modalTime" class="text-sm mb-4" style="color: var(--gray-500);">9:45-10:30</p>
+
+    <div id="modalChangedNote" class="hidden mb-4 px-3 py-2 rounded-md text-sm flex items-center gap-2" style="background-color: var(--color-info-bg); color: var(--gray-800); border-radius: var(--radius-sm);">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" style="color: var(--color-info);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span id="modalChangedText">このマスは個別に変更されています</span>
+    </div>
+
+    <p class="text-xs mb-4" style="color: var(--gray-500);">科目・クラスはこの週・このマスだけ独立に変更できます(教科担任制で普段と違うクラスの授業を持つ場合等)。時間割マスタ自体や他の週には影響しません。マスタと同じ内容のまま保存すると、個別変更は自動的に削除され「変更あり」表示も消えます。</p>
+
+    <label class="block mb-4">
+      <span class="block text-sm font-medium mb-1.5" style="color: var(--gray-700);">クラス</span>
+      <select id="modalClassSelect" class="focus-ring w-full text-base px-3 py-2.5 rounded-md border bg-white"
+              style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);">
+        <option>3年1組</option>
+        <option>3年2組</option>
+        <option>3年3組</option>
+        <option>ひまわり組</option>
+      </select>
+    </label>
+
+    <label class="block mb-6">
+      <span class="block text-sm font-medium mb-1.5" style="color: var(--gray-700);">科目</span>
+      <select id="modalSubjectSelect" class="focus-ring w-full text-base px-3 py-2.5 rounded-md border bg-white"
+              style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);">
+        <option>国語</option>
+        <option>算数</option>
+        <option>理科</option>
+        <option>社会</option>
+        <option>体育</option>
+        <option>音楽</option>
+        <option>図工</option>
+        <option>家庭科</option>
+        <option>道徳</option>
+        <option>総合</option>
+        <option>英語</option>
+        <option value="">未設定(空きコマ)</option>
+      </select>
+    </label>
+
+    <div class="flex items-center justify-between gap-3">
+      <button id="modalResetBtn" class="focus-ring hidden text-sm font-medium px-3 py-2 rounded-md border hover:bg-gray-50"
+              style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);">
+        マスタの内容に戻す
+      </button>
+      <div class="flex items-center gap-2 ml-auto">
+        <button class="focus-ring text-sm font-medium px-4 py-2 rounded-md border hover:bg-gray-50"
+                style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);" onclick="closeCellModal()">
+          キャンセル
+        </button>
+        <button class="focus-ring text-sm font-medium px-4 py-2 rounded-md hover:opacity-90"
+                style="background-color: var(--gray-900); color: white; border-radius: var(--radius-sm);" onclick="closeCellModal()">
+          保存
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openCellModal(day, period, subject, time, classGroup, isChanged, masterSubject, masterClass) {
+    masterSubject = masterSubject || subject;
+    masterClass = masterClass || classGroup;
+    document.getElementById('modalTitle').textContent = '8月 ' + day + '曜 ' + period + 'のマスを編集';
+    document.getElementById('modalTime').textContent = time;
+    document.getElementById('modalSubjectSelect').value = subject;
+    document.getElementById('modalClassSelect').value = classGroup || '3年2組';
+
+    var changes = [];
+    if (isChanged && masterSubject !== subject) changes.push('科目(マスタでは「' + masterSubject + '」)');
+    if (isChanged && masterClass !== classGroup) changes.push('クラス(マスタでは「' + masterClass + '」)');
+    document.getElementById('modalChangedText').textContent = 'このマスは個別に変更されています: ' + changes.join('・');
+    document.getElementById('modalChangedNote').classList.toggle('hidden', !isChanged);
+    document.getElementById('modalResetBtn').classList.toggle('hidden', !isChanged);
+    document.getElementById('modalResetBtn').onclick = function () {
+      document.getElementById('modalSubjectSelect').value = masterSubject;
+      document.getElementById('modalClassSelect').value = masterClass;
+    };
+    document.getElementById('cellModal').classList.add('modal-open');
+    document.getElementById('cellModal').classList.remove('hidden');
+  }
+  function closeCellModal() {
+    document.getElementById('cellModal').classList.remove('modal-open');
+    document.getElementById('cellModal').classList.add('hidden');
+  }
+</script>
+
+</body>
+</html>
