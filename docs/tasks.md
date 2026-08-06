@@ -27,7 +27,7 @@
 
 ## 1. セットアップ
 
-- [ ] **T-001** Vite + React + TypeScriptプロジェクトを初期化する
+- [x] **T-001** Vite + React + TypeScriptプロジェクトを初期化する
   - DoD: `npm create vite@latest`相当の構成で起動し、初期画面がブラウザで表示される
 - [ ] **T-002** ディレクトリ構成の雛形を作成する(design.md 3章)
   - DoD: `src/{types,storage,state,domain,ai,features,components,errors}`の空ディレクトリと`.gitkeep`または最小限のindexファイルが作成されている
