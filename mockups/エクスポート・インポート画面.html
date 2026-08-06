@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>エクスポート/インポート画面 モック</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    /* design-system.md グレースケール */
+    --gray-0: #FFFFFF;
+    --gray-50: #F7F7F8;
+    --gray-100: #EEEEEF;
+    --gray-200: #E0E0E2;
+    --gray-300: #C7C7CB;
+    --gray-400: #A0A0A6;
+    --gray-450: #919199;
+    --gray-500: #74747B;
+    --gray-600: #57575E;
+    --gray-700: #3A3A40;
+    --gray-800: #242428;
+    --gray-900: #121214;
+
+    /* 状態色 */
+    --color-success: #1C8655;
+    --color-success-bg: #E6F4EC;
+    --color-warning: #9F690B;
+    --color-warning-bg: #FBF0DD;
+    --color-error: #C4392B;
+    --color-error-bg: #FBEAE8;
+    --color-info: #2563A6;
+    --color-info-bg: #E8F0F9;
+
+    /* Primary/Secondary/Accentは design-system.md で「未定」のため、
+       このモックでは新規トークンを作らずグレースケール(gray-900)で代用する */
+
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-full: 9999px;
+
+    --shadow-sm: 0 1px 2px rgba(18, 18, 20, 0.06);
+    --shadow-md: 0 4px 12px rgba(18, 18, 20, 0.10);
+    --shadow-lg: 0 12px 32px rgba(18, 18, 20, 0.14);
+
+    --focus-ring-color: #121214;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+      "Noto Sans JP", "Yu Gothic UI", Roboto, "Segoe UI", sans-serif;
+    background-color: var(--gray-50);
+    color: var(--gray-800);
+  }
+
+  .focus-ring:focus-visible {
+    outline: 2px solid var(--focus-ring-color);
+    outline-offset: 2px;
+  }
+
+  .modal-open { display: flex !important; }
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- ==================== ヘッダー(全体レイアウト・共通ナビゲーション) ==================== -->
+<header class="sticky top-0 z-30 bg-white border-b" style="border-color: var(--gray-100);">
+  <div class="max-w-[1440px] mx-auto px-4 md:px-6">
+    <div class="h-16 flex items-center justify-between gap-4">
+      <!-- ロゴ + クラス切替 -->
+      <div class="flex items-center gap-4 md:gap-6 min-w-0">
+        <span class="text-lg font-bold whitespace-nowrap" style="color: var(--gray-900);">きょうしつノート</span>
+
+        <label class="hidden sm:flex items-center gap-2 min-w-0">
+          <span class="text-sm shrink-0" style="color: var(--gray-500);">クラス</span>
+          <select class="focus-ring text-sm font-medium rounded-md border px-3 py-1.5 bg-white truncate"
+                  style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);">
+            <option>3年2組</option>
+            <option>3年1組</option>
+            <option>3年3組</option>
+            <option>ひまわり組</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- デスクトップナビ -->
+      <nav class="hidden lg:flex items-center gap-1 text-sm">
+        <div class="flex items-center gap-1 px-2 py-1.5 rounded-md" style="background-color: var(--gray-100);">
+          <a href="#" class="px-3 py-1 rounded-md" style="color: var(--gray-600);">週次時間割</a>
+          <a href="#" class="px-3 py-1 rounded-md" style="color: var(--gray-600);">時間割マスタ</a>
+        </div>
+        <div class="flex items-center gap-1 px-2 py-1.5 ml-1">
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">授業記録</a>
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">生徒別メモ</a>
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">所感生成</a>
+        </div>
+        <div class="flex items-center gap-1 px-2 py-1.5 ml-1 rounded-md" style="background-color: var(--gray-100);">
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">クラス管理</a>
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">生徒名簿</a>
+          <a href="#" class="px-3 py-1 rounded-md hover:bg-gray-100" style="color: var(--gray-600);">設定</a>
+          <a href="#" class="px-3 py-1 rounded-md font-medium bg-white shadow-sm" style="color: var(--gray-900);">エクスポート/インポート</a>
+        </div>
+      </nav>
+
+      <!-- タブレット/モバイル: ハンバーガー -->
+      <button class="lg:hidden focus-ring p-2 rounded-md hover:bg-gray-100" aria-label="メニューを開く" onclick="document.getElementById('mobileNav').classList.toggle('hidden')">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" style="color: var(--gray-800);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- モバイル/タブレット用ドロップダウンナビ -->
+    <nav id="mobileNav" class="hidden lg:hidden pb-4 flex flex-col gap-1 text-sm">
+      <div class="sm:hidden flex items-center gap-2 px-3 py-2">
+        <span class="text-sm" style="color: var(--gray-500);">クラス</span>
+        <select class="focus-ring flex-1 text-sm font-medium rounded-md border px-3 py-1.5 bg-white"
+                style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);">
+          <option>3年2組</option>
+          <option>3年1組</option>
+          <option>3年3組</option>
+          <option>ひまわり組</option>
+        </select>
+      </div>
+      <span class="px-3 pt-2 pb-1 text-xs font-medium" style="color: var(--gray-500);">時間割</span>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">週次時間割</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">時間割マスタ設定</a>
+      <span class="px-3 pt-3 pb-1 text-xs font-medium" style="color: var(--gray-500);">メモ・所感</span>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">授業記録</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">生徒別メモ一覧</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">所感生成・編集</a>
+      <span class="px-3 pt-3 pb-1 text-xs font-medium" style="color: var(--gray-500);">管理</span>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">クラス管理</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">生徒名簿</a>
+      <a href="#" class="px-3 py-2 rounded-md" style="color: var(--gray-600);">設定</a>
+      <a href="#" class="px-3 py-2 rounded-md font-medium" style="background-color: var(--gray-100); color: var(--gray-900);">エクスポート/インポート</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ==================== メインコンテンツ ==================== -->
+<main class="max-w-[560px] mx-auto px-4 md:px-6 py-8">
+
+  <h1 class="text-3xl font-bold mb-1" style="color: var(--gray-900);">エクスポート/インポート</h1>
+  <p class="text-sm mb-6" style="color: var(--gray-500);">全データ(APIキーを除く)をJSONファイルとしてバックアップ・復元します。</p>
+
+  <!-- 常時表示の警告文(データ消失対策) -->
+  <div class="mb-6 px-4 py-3 rounded-md text-sm space-y-1" style="background-color: var(--color-info-bg); color: var(--gray-800); border-radius: var(--radius-sm);">
+    <p class="flex items-start gap-2">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0 mt-0.5" style="color: var(--color-info);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+      <span>ブラウザのキャッシュ・サイトデータを削除するとデータは復元できません</span>
+    </p>
+    <p class="flex items-start gap-2">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0 mt-0.5 opacity-0" fill="none" viewBox="0 0 24 24"><path d="M0 0" /></svg>
+      <span>iOS Safari等では長期間アクセスがない場合、ブラウザの仕様でデータが自動的に削除されることがあります</span>
+    </p>
+  </div>
+
+  <!-- エクスポート -->
+  <section class="mb-6 p-5 rounded-lg border bg-white" style="border-color: var(--gray-200); border-radius: var(--radius-md);">
+    <h2 class="text-lg font-bold mb-2" style="color: var(--gray-900);">エクスポート</h2>
+    <p class="text-sm mb-4" style="color: var(--gray-500);">クラス・生徒・時間割マスタ・起算日・週次時間割の変更・メモ・所感をJSONファイルとしてダウンロードします(APIキーは含まれません)。</p>
+    <button class="focus-ring text-sm font-medium px-5 py-2.5 rounded-md hover:opacity-90"
+            style="background-color: var(--gray-900); color: white; border-radius: var(--radius-sm);" onclick="runExport()">
+      エクスポート
+    </button>
+    <span id="exportDone" class="hidden ml-3 text-sm" style="color: var(--color-success);">ダウンロードしました</span>
+  </section>
+
+  <!-- インポート -->
+  <section class="mb-6 p-5 rounded-lg border bg-white" style="border-color: var(--gray-200); border-radius: var(--radius-md);">
+    <h2 class="text-lg font-bold mb-2" style="color: var(--gray-900);">インポート</h2>
+    <p class="text-sm mb-4" style="color: var(--gray-500);">本ツールから出力されたJSONファイルを選択すると、現在のデータをすべて置き換えます。</p>
+
+    <label class="focus-ring block cursor-pointer text-center px-6 py-8 rounded-md border-2 border-dashed hover:bg-gray-50"
+           style="border-color: var(--gray-300); border-radius: var(--radius-md);">
+      <input id="importFileInput" type="file" accept=".json" class="hidden" onchange="onFileSelected(event)">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 mx-auto mb-2" style="color: var(--gray-400);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664" />
+      </svg>
+      <span class="block text-sm font-medium" style="color: var(--gray-700);">クリックしてJSONファイルを選択</span>
+      <span class="block text-xs mt-1" style="color: var(--gray-500);">.json形式のみ</span>
+    </label>
+
+    <div class="flex items-center gap-3 mt-3">
+      <button class="focus-ring text-xs hover:underline" style="color: var(--gray-500);" onclick="simulateInvalidFormat()">(見本: 不正な形式のファイルを試す)</button>
+      <button class="focus-ring text-xs hover:underline" style="color: var(--gray-500);" onclick="simulateQuotaExceeded()">(見本: 保存容量超過エラーを試す)</button>
+    </div>
+
+    <div id="importSuccess" class="hidden mt-4 text-sm px-3 py-2 rounded-md flex items-start gap-2" style="background-color: var(--color-success-bg); color: var(--gray-800); border-radius: var(--radius-sm);">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0 mt-0.5" style="color: var(--color-success);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+      <span>インポートが完了しました。現在のデータはファイルの内容で置き換わりました。</span>
+    </div>
+    <div id="importError" class="hidden mt-4 text-sm px-3 py-2 rounded-md flex items-start gap-2" style="background-color: var(--color-error-bg); color: var(--gray-800); border-radius: var(--radius-sm);">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0 mt-0.5" style="color: var(--color-error);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.007v.008H12v-.008ZM21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+      <span id="importErrorText">エラーが発生しました。</span>
+    </div>
+  </section>
+
+</main>
+
+<!-- インポート確認ダイアログ(ConfirmDialog) -->
+<div id="confirmDialog" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 px-4" onclick="if(event.target===this) closeConfirm()">
+  <div class="w-full max-w-sm bg-white rounded-lg p-6" style="border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);">
+    <h2 class="text-lg font-bold mb-2" style="color: var(--gray-900);">現在のデータは失われます</h2>
+    <p class="text-sm mb-6" style="color: var(--gray-600);">選択したファイルの内容で、現在ブラウザに保存されているすべてのデータが置き換わります。続行しますか?</p>
+    <div class="flex items-center justify-end gap-2">
+      <button class="focus-ring text-sm font-medium px-4 py-2 rounded-md border hover:bg-gray-50"
+              style="border-color: var(--gray-450); color: var(--gray-800); border-radius: var(--radius-sm);" onclick="closeConfirm()">
+        キャンセル
+      </button>
+      <button class="focus-ring text-sm font-medium px-4 py-2 rounded-md hover:opacity-90"
+              style="background-color: var(--color-error); color: white; border-radius: var(--radius-sm);" onclick="confirmImport()">
+        続行する
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  var pendingFile = null;
+
+  function buildDummyExportData() {
+    return {
+      schemaVersion: 1,
+      classGroups: [
+        { id: "c1", grade: 3, classNumber: 1, displayName: "3年1組", createdAt: "2026-04-01T00:00:00.000Z" },
+        { id: "c2", grade: 3, classNumber: 2, displayName: "3年2組", createdAt: "2026-04-01T00:00:10.000Z" },
+        { id: "c3", grade: 3, classNumber: 3, displayName: "3年3組", createdAt: "2026-04-01T00:00:20.000Z" },
+        { id: "c4", grade: "特支", classNumber: 1, displayName: "ひまわり組", createdAt: "2026-04-01T00:00:30.000Z" }
+      ],
+      students: [
+        { id: "s1", classGroupId: "c2", attendanceNumber: 1, name: "佐藤 花子", createdAt: "2026-04-02T00:00:00.000Z", updatedAt: "2026-04-02T00:00:00.000Z" },
+        { id: "s2", classGroupId: "c2", attendanceNumber: 2, name: "鈴木 太郎", createdAt: "2026-04-02T00:00:00.000Z", updatedAt: "2026-04-02T00:00:00.000Z" }
+      ],
+      subjects: [
+        { id: "sub1", name: "国語", sortOrder: 1 },
+        { id: "sub2", name: "算数", sortOrder: 2 }
+      ],
+      timetableSettings: { baseDate: "2026-08-03" },
+      timetableMasterSlots: [
+        { id: "m1", dayOfWeek: "mon", period: 1, subjectId: "sub1", classGroupId: "c2" }
+      ],
+      weeklyTimetableOverrides: [],
+      memos: [
+        { id: "memo1", studentId: "s1", subjectId: "sub1", date: "2026-08-03", period: 1, text: "音読の姿勢が良く、大きな声で発表できていた。", shareStatus: "shared", createdAt: "2026-08-03T01:00:00.000Z", updatedAt: "2026-08-03T01:00:00.000Z" }
+      ],
+      comments: [],
+      settings: { aiProvider: null, model: null }
+    };
+  }
+
+  function runExport() {
+    var data = buildDummyExportData();
+    var json = JSON.stringify(data, null, 2);
+    var blob = new Blob([json], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var dateStr = new Date().toISOString().slice(0, 10);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'kyoshitsu-note-export-' + dateStr + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    var done = document.getElementById('exportDone');
+    done.classList.remove('hidden');
+    clearTimeout(done._t);
+    done._t = setTimeout(function () { done.classList.add('hidden'); }, 2500);
+  }
+
+  function hideImportMessages() {
+    document.getElementById('importSuccess').classList.add('hidden');
+    document.getElementById('importError').classList.add('hidden');
+  }
+
+  function onFileSelected(event) {
+    var file = event.target.files[0];
+    if (!file) return;
+    pendingFile = file;
+    hideImportMessages();
+    document.getElementById('confirmDialog').classList.add('modal-open');
+    document.getElementById('confirmDialog').classList.remove('hidden');
+  }
+
+  function closeConfirm() {
+    document.getElementById('confirmDialog').classList.remove('modal-open');
+    document.getElementById('confirmDialog').classList.add('hidden');
+    document.getElementById('importFileInput').value = '';
+    pendingFile = null;
+  }
+
+  function confirmImport() {
+    var file = pendingFile;
+    document.getElementById('confirmDialog').classList.remove('modal-open');
+    document.getElementById('confirmDialog').classList.add('hidden');
+    document.getElementById('importFileInput').value = '';
+
+    if (!file) return;
+
+    var reader = new FileReader();
+    reader.onload = function () {
+      var text = reader.result;
+      var data;
+      try {
+        data = JSON.parse(text);
+      } catch (e) {
+        showImportError('JSON形式として不正なファイルです。既存のデータは変更されていません。');
+        return;
+      }
+      if (!data || typeof data !== 'object' || !Array.isArray(data.classGroups) || typeof data.schemaVersion !== 'number') {
+        showImportError('本ツールの形式と一致しないファイルです。既存のデータは変更されていません。');
+        return;
+      }
+      hideImportMessages();
+      document.getElementById('importSuccess').classList.remove('hidden');
+    };
+    reader.readAsText(file);
+  }
+
+  function showImportError(message) {
+    hideImportMessages();
+    document.getElementById('importErrorText').textContent = message;
+    document.getElementById('importError').classList.remove('hidden');
+  }
+
+  function simulateInvalidFormat() {
+    showImportError('JSON形式として不正なファイル、または本ツールの形式と一致しないファイルです。既存のデータは変更されていません。');
+  }
+
+  function simulateQuotaExceeded() {
+    showImportError('保存容量の上限に達したため、インポートを中断しました(ロールバック済み)。エクスポートで既存データを整理してから、再度お試しください。');
+  }
+</script>
+
+</body>
+</html>
