@@ -1,0 +1,17 @@
+.card {
+  padding: var(--space-4);
+  background-color: var(--gray-0);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-none);
+  text-align: left;
+}
+
+.clickable {
+  cursor: pointer;
+  transition: box-shadow 0.15s ease;
+}
+
+.clickable:hover {
+  box-shadow: var(--shadow-sm);
+}

@@ -174,8 +174,9 @@
 - [x] **T-048** `Table`を実装する
   - DoD: リスト型・グリッド型(編集可能セル)の両方、行hoverが実装されている。空データ時は何も描画しない(EmptyStateに委譲する設計になっている)
   - 補足(2026-08-07): `columns[].render?(row, context)`を追加し、セルに入力欄等を差し込めば「グリッド型(編集可能セル)」も同一コンポーネントで表現できるようにした。`getRowId`(未指定時は`row.id`→無ければindex)・`getRowVariant`(生徒名簿のエラー行表示用)も追加。`rowId`解決とセルのデフォルト表示文字列化は`tableHelpers.ts`に切り出し単体テストを書いた。
-- [ ] **T-049** `Card`を実装する
+- [x] **T-049** `Card`を実装する
   - DoD: `clickable`時のみhover/focus状態が出ることが実装されている
+  - 補足(2026-08-07): `clickable`時は`role="button"`+`tabIndex=0`のdivとし、Enter/Spaceでも操作できるようにした(button要素にしなかったのは、Card内部に編集/削除ボタン等のインタラクティブ要素が入れ子になるケースを想定したため)。
 - [ ] **T-050** `Badge`を実装する
   - DoD: `neutral`/`info`/`success`/`warning`のvariantが実装されている
 - [ ] **T-051** `Banner`を実装する
