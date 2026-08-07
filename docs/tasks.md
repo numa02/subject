@@ -81,7 +81,7 @@
   - DoD: 起算日を含む週が「第1週」になること、年またぎ・うるう年をまたぐ週番号計算がテストで検証されている(design.md 7.2節)
 - [x] **T-018** `domain/timetable.ts`を実装しテストを書く
   - DoD: `resolveEffectiveSlot`で、`subjectId`・`classGroupId`それぞれ独立に、上書きが非nullならその値、nullならマスタの値が採用されることがテストで検証されている。`pruneRedundantOverrides`で、フィールドごとにマスタの現在値と比較し、一致したフィールドがnullに戻ること、両フィールドがnullになったレコードが配列から除外されることがテストで検証されている(F3・F4、design.md 5.2節・6.3節)
-- [ ] **T-019** `domain/csvImport.ts`を実装しテストを書く
+- [x] **T-019** `domain/csvImport.ts`を実装しテストを書く
   - DoD: 氏名/出席番号欠落行、出席番号重複行がエラー行として正しく分離されることがテストで検証されている(F2)
 - [ ] **T-020** `domain/validators.ts`を実装しテストを書く
   - DoD: 20MB超のファイルが拒否されること、不正な形式のJSONが拒否されることがテストで検証されている(F10)
