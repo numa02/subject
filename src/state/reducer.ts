@@ -1,6 +1,13 @@
 import { pruneRedundantOverrides } from "../domain/timetable";
 import type { AppState } from "../types/appState";
-import type { ClassGroup, Memo, Student, TimetableMasterSlot, WeeklyTimetableOverride } from "../types/entities";
+import type {
+  ClassGroup,
+  Comment,
+  Memo,
+  Student,
+  TimetableMasterSlot,
+  WeeklyTimetableOverride,
+} from "../types/entities";
 import type { Action } from "./actions";
 
 function nextClassNumber(classGroups: ClassGroup[], grade: number | "特支"): number {
@@ -208,6 +215,32 @@ export function reducer(state: AppState, action: Action): AppState {
     case "DELETE_MEMO": {
       const { memoId } = action.payload;
       return { ...state, memos: state.memos.filter((m) => m.id !== memoId) };
+    }
+
+    case "SAVE_MANUAL_COMMENT": {
+      const { studentId, text } = action.payload;
+      const existingIndex = state.comments.findIndex((c) => c.studentId === studentId);
+      const now = new Date().toISOString();
+
+      if (existingIndex === -1) {
+        const newComment: Comment = {
+          id: crypto.randomUUID(),
+          studentId,
+          periodStart: null,
+          periodEnd: null,
+          targetLength: null,
+          text,
+          source: "manual",
+          createdAt: now,
+          updatedAt: now,
+        };
+        return { ...state, comments: [...state.comments, newComment] };
+      }
+
+      return {
+        ...state,
+        comments: state.comments.map((c, i) => (i === existingIndex ? { ...c, text, updatedAt: now } : c)),
+      };
     }
 
     default:
