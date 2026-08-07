@@ -1,0 +1,103 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font-family: var(--font-family-base);
+  font-weight: var(--font-medium);
+  line-height: var(--leading-normal);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    filter 0.15s ease;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+}
+
+.size-md {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-base);
+}
+
+.size-sm {
+  min-height: 32px;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+}
+
+/* iconOnlyはsm/mdどちらでも最低44x44のヒットエリアを確保する */
+.iconOnly {
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--space-2);
+}
+
+/* Primary: color-primaryが未定のためgray-800系の中立色で仮実装(T-113で差し替え) */
+.variant-primary {
+  background-color: var(--gray-800);
+  color: var(--gray-0);
+}
+.variant-primary:hover:not(:disabled) {
+  background-color: var(--gray-900);
+}
+.variant-primary:active:not(:disabled) {
+  background-color: var(--gray-900);
+  filter: brightness(0.85);
+}
+.variant-primary:disabled {
+  background-color: var(--gray-300);
+  color: var(--gray-500);
+}
+
+.variant-secondary {
+  background-color: var(--gray-0);
+  color: var(--gray-800);
+  border-color: var(--gray-450);
+}
+.variant-secondary:hover:not(:disabled) {
+  background-color: var(--gray-50);
+}
+.variant-secondary:active:not(:disabled) {
+  background-color: var(--gray-100);
+}
+.variant-secondary:disabled {
+  background-color: var(--gray-0);
+  color: var(--gray-400);
+  border-color: var(--gray-300);
+}
+
+.variant-danger {
+  background-color: var(--color-error);
+  color: var(--gray-0);
+}
+.variant-danger:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+.variant-danger:active:not(:disabled) {
+  filter: brightness(0.85);
+}
+.variant-danger:disabled {
+  background-color: var(--gray-300);
+  color: var(--gray-500);
+}
+
+.variant-text {
+  background-color: transparent;
+  color: var(--gray-700);
+}
+.variant-text:hover:not(:disabled) {
+  background-color: var(--gray-50);
+  color: var(--gray-900);
+}
+.variant-text:active:not(:disabled) {
+  background-color: var(--gray-100);
+}
+.variant-text:disabled {
+  color: var(--gray-400);
+}

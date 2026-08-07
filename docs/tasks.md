@@ -147,9 +147,12 @@
 
 `docs/design/components.md`の一覧に対応。Primary/Secondary/Accentカラーは未定のため、Buttonの該当variantは仮に`gray-800`等の中立色で実装し、カラー確定後(T-113)に差し替える。
 
-- [ ] **T-041** `Button`を実装する
+補足(2026-08-07・共通事項): スタイリングは新規ライブラリを追加せず、Vite標準のCSS Modules(`ComponentName.module.css`)を採用し、`src/styles/tokens.css`(T-035)のCSS変数を`var()`で参照する形で統一した。フォーカスリングはT-039のグローバル`:focus-visible`ルールに委ね、コンポーネント個別のfocus実装は行っていない。design.md 7.1節でコンポーネントテスト(RTL)導入はPhase 2(T-125)と明記されているため、jsdom/RTLは今回導入せず、DOMレンダリングテストは書いていない(Tableのセル表示・rowId解決など、切り出せる純粋関数のみ単体テストを追加した)。アイコンはアイコンライブラリを追加せず、機能上必要な箇所(ErrorMessageの本体アイコン、Banner/EmptyState等が使うiconOnly Buttonの close/矢印アイコン)にのみ手書きのインラインSVGを使った。`docs/design.md` 3章の`components/`一覧をこのセクションの実装内容に合わせて更新した。
+
+- [x] **T-041** `Button`を実装する
   - 依存: T-035〜T-040
   - DoD: `primary`/`secondary`/`danger`/`text`のvariant、`md`/`sm`のサイズ、`iconOnly`、`default`/`hover`/`active`/`disabled`/`focus`状態が実装されている(`loading`状態の見た目はPart 2のSpinner実装後に確認)
+  - 補足(2026-08-07): `loading`は`disabled`化+`aria-busy`のみ実装し、スピナー描画自体はSpinner実装後(T-115)に追加する。`iconOnly`はTypeScriptの判別可能ユニオンで`aria-label`必須にし、サイズに関わらず44×44px以上のヒットエリアを確保した。
 - [ ] **T-042** `Input`を実装する
   - DoD: `text`/`number`/`password`のtype、`default`/`hover`/`focus`/`error`/`disabled`状態が実装されている
 - [ ] **T-043** `Textarea`を実装する
