@@ -153,8 +153,9 @@
   - 依存: T-035〜T-040
   - DoD: `primary`/`secondary`/`danger`/`text`のvariant、`md`/`sm`のサイズ、`iconOnly`、`default`/`hover`/`active`/`disabled`/`focus`状態が実装されている(`loading`状態の見た目はPart 2のSpinner実装後に確認)
   - 補足(2026-08-07): `loading`は`disabled`化+`aria-busy`のみ実装し、スピナー描画自体はSpinner実装後(T-115)に追加する。`iconOnly`はTypeScriptの判別可能ユニオンで`aria-label`必須にし、サイズに関わらず44×44px以上のヒットエリアを確保した。
-- [ ] **T-042** `Input`を実装する
+- [x] **T-042** `Input`を実装する
   - DoD: `text`/`number`/`password`のtype、`default`/`hover`/`focus`/`error`/`disabled`状態が実装されている
+  - 補足(2026-08-07): `error`指定時に`ErrorMessage`(T-052)を直下に描画し、`aria-invalid`/`aria-describedby`(`useId`で生成)を付与した。
 - [ ] **T-043** `Textarea`を実装する
   - DoD: 標準/大の行数バリエーション、`default`/`hover`/`focus`/`error`/`disabled`状態が実装されている
 - [ ] **T-044** `Select`を実装する
