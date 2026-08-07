@@ -162,8 +162,9 @@
 - [x] **T-044** `Select`を実装する
   - DoD: `default`/`hover`/`open`/`focus`/`disabled`(選択肢0件時)状態が実装されている
   - 補足(2026-08-07): ネイティブ`<select>`ベース。`open`状態はCSSの`:open`疑似クラスで表現した(未対応ブラウザでは単に無視される進行的機能強化)。
-- [ ] **T-045** `DatePicker`を実装する
+- [x] **T-045** `DatePicker`を実装する
   - DoD: 単一日付モード・期間(開始日・終了日)モードの両方、`error`状態が実装されている
+  - 補足(2026-08-07): `mode: "range"`時は単一の`ISODate`では表現できないため、`value`/`onChange`の型がmodeに応じて`ISODate | null`⇔`{ start; end }`に切り替わる判別可能ユニオン型でprops表を拡張した。範囲の妥当性検証(開始≦終了等)はコンポーネントに持ち込まず、`error`propの表示のみ担当する。
 - [ ] **T-046** `Toggle`を実装する
   - DoD: on/off表示が色だけでなくラベルテキストとスイッチ位置で区別されている(design-principles.mdの方針)
 - [ ] **T-047** `Tabs`を実装する
