@@ -1,0 +1,32 @@
+/*
+ * text-smの使用について: design-system.mdのガードレールは必須情報にtext-base以上を推奨するが、
+ * Badgeは他要素(Toggleのラベル等)を補強する短い付随ラベルのため、一般的なタグ表示に合わせてtext-smとした。
+ * T-093の全画面アクセシビリティ確認で再確認すること。
+ */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--gray-800);
+  line-height: var(--leading-normal);
+  white-space: nowrap;
+}
+
+.neutral {
+  background-color: var(--gray-100);
+}
+
+.info {
+  background-color: var(--color-info-bg);
+}
+
+.success {
+  background-color: var(--color-success-bg);
+}
+
+.warning {
+  background-color: var(--color-warning-bg);
+}

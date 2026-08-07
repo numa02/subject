@@ -177,7 +177,7 @@
 - [x] **T-049** `Card`を実装する
   - DoD: `clickable`時のみhover/focus状態が出ることが実装されている
   - 補足(2026-08-07): `clickable`時は`role="button"`+`tabIndex=0`のdivとし、Enter/Spaceでも操作できるようにした(button要素にしなかったのは、Card内部に編集/削除ボタン等のインタラクティブ要素が入れ子になるケースを想定したため)。
-- [ ] **T-050** `Badge`を実装する
+- [x] **T-050** `Badge`を実装する
   - DoD: `neutral`/`info`/`success`/`warning`のvariantが実装されている
 - [ ] **T-051** `Banner`を実装する
   - DoD: `info`/`warning`/`error`のvariantと、`dismissible`/`persistent`の両モードが実装されている
