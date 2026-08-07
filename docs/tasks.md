@@ -120,7 +120,7 @@
   - DoD: インポート時に`apiKey`と`BackupState`のローカル専用フィールドを温存したまま他フィールドが置き換わること、保存失敗時にロールバックされ状態が確定しないことが実装されている(design.md 4.3節・6.2節)
 - [x] **T-033** `state/selectors.ts`を実装する
   - DoD: 週の実効時間割、生徒別メモの並び替え(日付順/教科別)などの派生データ取得関数が実装されている
-- [ ] **T-034** reducerと`localStorageRepository`を結線する
+- [x] **T-034** reducerと`localStorageRepository`を結線する
   - 依存: T-012, T-025〜T-032
   - DoD: 状態変更が500msデバウンスでlocalStorageに保存されること、F10のインポートのみデバウンスをバイパスして同期保存されることが確認できる
 
