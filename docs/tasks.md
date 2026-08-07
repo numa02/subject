@@ -33,7 +33,7 @@
   - DoD: `src/{types,storage,state,domain,ai,features,components,errors}`の空ディレクトリと`.gitkeep`または最小限のindexファイルが作成されている
 - [x] **T-003** `tsconfig.json`を設定する
   - DoD: `strict`モードが有効で、`tsc --noEmit`がエラーなく完了する
-- [ ] **T-004** 依存パッケージを導入する(papaparse, date-fns, vitest, 型定義一式)
+- [x] **T-004** 依存パッケージを導入する(papaparse, date-fns, vitest, 型定義一式)
   - DoD: `package.json`に依存が記載され、`npm install`が成功する
 - [ ] **T-005** Vitestを設定し、動作確認用のサンプルテストを1件通す
   - DoD: `npx vitest run`が成功する
