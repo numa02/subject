@@ -26,16 +26,15 @@ function AppShell() {
     setScreenParams((prev) => ({ ...prev, [next]: params }));
   }
 
-  // 現時点ではscreenを切り替えても表示する画面本体がまだ無いため未使用。将来この値でメイン領域を出し分ける
-  void screen;
-
   return (
     <>
       <Header
         classGroups={state.classGroups}
         selectedClassGroupId={selectedClassGroupId}
+        currentScreen={screen}
         onSelectClassGroup={setSelectedClassGroupIdRaw}
         onCreateClassGroup={() => navigateTo("classManagement")}
+        onNavigate={navigateTo}
       />
       <main />
     </>

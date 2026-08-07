@@ -207,8 +207,9 @@
   - 依存: T-025, T-044
   - DoD: 2クラス以上登録時に切替でき、選択中クラスに紐づくデータのみが以降の画面に表示される
   - 補足(2026-08-07): 「選択中のクラス」はApp.tsxのローカルstateで管理する(T-023補足参照)。reducer/AppStateへの依存はクラス一覧の参照(T-025)のみ。design.md 3.1節の`ScreenId`/`ScreenParams`/`navigateTo`もこの時点でApp.tsxに実装した(`ScreenId`/`ScreenParams`型は`features/layout/`からApp.tsxへ逆依存しないよう`types/screen.ts`に切り出し)。選択中クラスが削除等で無効になった場合に先頭クラスへ自動フォールバックする純粋関数`resolveSelectedClassGroupId`を`features/layout/classSelection.ts`に実装し単体テストを書いた。クラス0件時の空状態(セレクタ無効化+案内+クラス管理画面への導線)も実装し、`onCreateClassGroup`は`navigateTo("classManagement")`を呼ぶ(実際のクラス管理画面はT-062で実装、それまでは画面が切り替わるだけで見た目の変化はない)。あわせて未使用になったVite雛形(`App.css`、`assets/{react.svg,vite.svg,hero.png}`)を削除した
-- [ ] **T-058** ナビゲーション(デスクトップ)を実装する
+- [x] **T-058** ナビゲーション(デスクトップ)を実装する
   - DoD: screens.mdのナビゲーション項目がグルーピングされて表示される
+  - 補足(2026-08-07): `features/layout/Nav.tsx`で8画面を「時間割」(週次時間割・時間割マスタ設定)・「メモ・所感」(授業記録・生徒別メモ一覧・所感生成)・「管理」(クラス管理・生徒名簿・設定)にグルーピングした。エクスポート/インポート画面はscreens.mdのナビ項目一覧に無く、F12/F13バナー経由の導線のみのため対象外とした。現在の画面は`aria-current="page"`+見た目の強調で示す
 - [ ] **T-059** ナビゲーションのタブレット対応を実装する
   - DoD: `breakpoint-tablet`幅でナビが格納メニューに切り替わる
 - [ ] **T-060** バックアップ促しバナーを結線する(F12)
