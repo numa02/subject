@@ -131,12 +131,25 @@ src/
       ReminderBanner.tsx               # F12(日次バックアップ促し)
       YearEndCleanupBanner.tsx          # 年度末クリーンアップ促し(4.5節、新規)
 
-  components/                    # 汎用UI(ドメイン非依存)
+  components/                    # 汎用UI(ドメイン非依存)。一覧はdocs/design/components.mdを正とする
     Button.tsx
-    ConfirmDialog.tsx             # F10のインポート確認、年度末データ削除確認、その他確認全般で再利用
-    Banner.tsx
+    Input.tsx
+    Textarea.tsx
+    Select.tsx
+    DatePicker.tsx
+    Toggle.tsx
+    Tabs.tsx
     Table.tsx
+    tableHelpers.ts               # Tableのセル表示・rowId解決の純粋関数(単体テスト対象)
+    Card.tsx
+    Badge.tsx
+    Banner.tsx
     ErrorMessage.tsx
+    Modal.tsx
+    ConfirmDialog.tsx             # F10のインポート確認、年度末データ削除確認、その他確認全般で再利用。Modalのプリセット
+    EmptyState.tsx
+    FileInput.tsx
+    Spinner.tsx                    # Part 2(T-115)で追加
 
   errors/
     AppError.ts                  # エラー型階層(6章)
