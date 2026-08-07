@@ -1,5 +1,6 @@
+import { pruneRedundantOverrides } from "../domain/timetable";
 import type { AppState } from "../types/appState";
-import type { ClassGroup, Student } from "../types/entities";
+import type { ClassGroup, Student, TimetableMasterSlot } from "../types/entities";
 import type { Action } from "./actions";
 
 function nextClassNumber(classGroups: ClassGroup[], grade: number | "特支"): number {
@@ -82,6 +83,39 @@ export function reducer(state: AppState, action: Action): AppState {
     case "DELETE_STUDENT": {
       const { studentId } = action.payload;
       return { ...state, students: state.students.filter((s) => s.id !== studentId) };
+    }
+
+    case "SAVE_TIMETABLE_MASTER": {
+      const { slots, baseDate } = action.payload;
+      // 起算日が未入力の場合、マスの割当を含めてaction全体を無視する(design.md 6.3節)
+      if (baseDate === null || baseDate === "") {
+        return state;
+      }
+
+      const newMasterSlots: TimetableMasterSlot[] = slots.map((slot) => {
+        const existing = state.timetableMasterSlots.find(
+          (s) => s.dayOfWeek === slot.dayOfWeek && s.period === slot.period,
+        );
+        return {
+          id: existing?.id ?? crypto.randomUUID(),
+          dayOfWeek: slot.dayOfWeek,
+          period: slot.period,
+          subjectId: slot.subjectId,
+          classGroupId: slot.classGroupId,
+        };
+      });
+
+      const prunedOverrides = pruneRedundantOverrides({
+        masterSlots: newMasterSlots,
+        overrides: state.weeklyTimetableOverrides,
+      });
+
+      return {
+        ...state,
+        timetableSettings: { baseDate },
+        timetableMasterSlots: newMasterSlots,
+        weeklyTimetableOverrides: prunedOverrides,
+      };
     }
 
     default:

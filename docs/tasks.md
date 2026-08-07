@@ -103,7 +103,7 @@
   - DoD: クラス作成がreducerで正しく状態を更新し、組番号が作成順の連番で自動付与される。`grade`に`"特支"`を指定した場合、通常学年の連番とは独立して「特支」内での作成順に組番号が採番される(クラスの「切替」はT-023の補足の通りreducer対象外)
 - [x] **T-026** `state/reducer.ts`: 生徒action(F2)を実装する
   - DoD: `(classGroupId, attendanceNumber)`の一意制約違反時に登録されないこと、削除した生徒の過去メモが参照不能になることが実装されている
-- [ ] **T-027** `state/reducer.ts`: 時間割マスタaction(F3)を実装する
+- [x] **T-027** `state/reducer.ts`: 時間割マスタaction(F3)を実装する
   - 依存: T-018
   - DoD: 起算日が未入力の場合、マスごとの科目・クラス割当を含めてaction全体が無視されることがdesign.md 6.3節の通りに実装されている。マスタは`classGroupId`を持たない教員1人につき1つのデータであり、各スロットが個別に`classGroupId`を持つことが実装されている。保存成功後に`pruneRedundantOverrides`を呼び出し、更新後のマスタ内容とフィールド単位で一致する週次上書き(F4)のフィールドが自動的にnullへ戻る/両フィールドがnullになったレコードが削除されることが実装されている(design.md 4.1節・6.3節)
 - [ ] **T-028** `state/reducer.ts`: 週次上書きaction(F4)を実装する
