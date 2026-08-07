@@ -192,8 +192,9 @@
   - 依存: T-053
   - DoD: `message`/`onConfirm`/`onCancel`のpropsでModalベースに実装され、design.md 3章の定義と一致する
   - 補足(2026-08-07): Modalに渡す`open`/`title`(既定「確認」)、ボタン文言(既定「実行」/「キャンセル」)、破壊的操作用の`danger`(確認ボタンをdanger variantにする)をprops表には無いが動作に必要なため追加した。
-- [ ] **T-055** `EmptyState`を実装する
+- [x] **T-055** `EmptyState`を実装する
   - DoD: 見出し・説明文・任意のアクションボタンを持つ共通レイアウトが実装されている
+  - 補足(2026-08-07): props表に`icon`が無いため、アイコン/簡潔な図は実装せず見出し+説明文+任意アクションボタンのみとした(design-principlesの「装飾よりタイポグラフィ」とも整合)。
 - [ ] **T-056** `FileInput`を実装する
   - DoD: `.csv`/`.json`のaccept切り替え、`error`/`disabled`状態が実装されている
 
