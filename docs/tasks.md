@@ -99,8 +99,8 @@
 - [x] **T-024** `state/actions.ts`: 時間割・メモ・所感(手動)・設定関連のaction creatorを定義する
   - DoD: F3・F4・F5・F6・F9(手動)・F12関連のactionの型と生成関数が実装されている
   - 補足(2026-08-07): F9の所感actionは`SAVE_MANUAL_COMMENT`1本のupsert(studentIdに対して既存があれば更新、なければ`source: "manual"`で新規作成)とした。MVP範囲ではAI生成経由の所感(ai-direct/ai-pasted)がまだ存在しないため、「既存所感の編集で作成方法が変わらない」というF9本来の要件を壊さない。Part 2(T-110)でAI生成actionを追加する際にsource保持ロジックを見直す
-- [ ] **T-025** `state/reducer.ts`の基本骨格とクラスaction(F1)を実装する
-  - DoD: クラス作成・切替がreducerで正しく状態を更新し、組番号が作成順の連番で自動付与される。`grade`に`"特支"`を指定した場合、通常学年の連番とは独立して「特支」内での作成順に組番号が採番される
+- [x] **T-025** `state/reducer.ts`の基本骨格とクラスaction(F1)を実装する
+  - DoD: クラス作成がreducerで正しく状態を更新し、組番号が作成順の連番で自動付与される。`grade`に`"特支"`を指定した場合、通常学年の連番とは独立して「特支」内での作成順に組番号が採番される(クラスの「切替」はT-023の補足の通りreducer対象外)
 - [ ] **T-026** `state/reducer.ts`: 生徒action(F2)を実装する
   - DoD: `(classGroupId, attendanceNumber)`の一意制約違反時に登録されないこと、削除した生徒の過去メモが参照不能になることが実装されている
 - [ ] **T-027** `state/reducer.ts`: 時間割マスタaction(F3)を実装する
