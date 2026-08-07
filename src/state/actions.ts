@@ -1,4 +1,5 @@
 import type { StudentImportRow } from "../domain/csvImport";
+import type { DayOfWeek, ISODate, ISODateTime, Period, ShareStatus } from "../types/entities";
 
 // F1: クラス管理
 export interface CreateClassGroupAction {
@@ -22,7 +23,80 @@ export interface DeleteStudentAction {
   payload: { studentId: string };
 }
 
-export type Action = CreateClassGroupAction | ImportStudentsAction | UpdateStudentAction | DeleteStudentAction;
+// F3: 時間割マスタ設定(design.md 6.3節)
+export interface SaveTimetableMasterAction {
+  type: "SAVE_TIMETABLE_MASTER";
+  payload: {
+    slots: { dayOfWeek: DayOfWeek; period: Period; subjectId: string; classGroupId: string }[];
+    baseDate: ISODate | null;
+  };
+}
+
+// F4: 週次時間割の個別変更(design.md 6.3節)
+export interface SaveWeeklyOverrideAction {
+  type: "SAVE_WEEKLY_OVERRIDE";
+  payload: {
+    weekStartDate: ISODate;
+    dayOfWeek: DayOfWeek;
+    period: Period;
+    subjectId: string | null;
+    classGroupId: string | null;
+  };
+}
+
+// F5・F6: 授業記録・生徒別メモ一覧
+export interface SaveMemoAction {
+  type: "SAVE_MEMO";
+  payload: {
+    studentId: string;
+    subjectId: string;
+    date: ISODate;
+    period: Period;
+    text: string;
+    shareStatus: ShareStatus;
+  };
+}
+
+export interface UpdateMemoShareStatusAction {
+  type: "UPDATE_MEMO_SHARE_STATUS";
+  payload: { memoId: string; shareStatus: ShareStatus };
+}
+
+export interface DeleteMemoAction {
+  type: "DELETE_MEMO";
+  payload: { memoId: string };
+}
+
+// F9: 所感の手動作成・編集(MVP範囲。AI生成経由の所感はPart 2で追加)
+export interface SaveManualCommentAction {
+  type: "SAVE_MANUAL_COMMENT";
+  payload: { studentId: string; text: string };
+}
+
+// F12: バックアップリマインダー
+export interface DismissBackupReminderAction {
+  type: "DISMISS_BACKUP_REMINDER";
+  payload: { date: ISODate };
+}
+
+export interface RecordExportAction {
+  type: "RECORD_EXPORT";
+  payload: { exportedAt: ISODateTime };
+}
+
+export type Action =
+  | CreateClassGroupAction
+  | ImportStudentsAction
+  | UpdateStudentAction
+  | DeleteStudentAction
+  | SaveTimetableMasterAction
+  | SaveWeeklyOverrideAction
+  | SaveMemoAction
+  | UpdateMemoShareStatusAction
+  | DeleteMemoAction
+  | SaveManualCommentAction
+  | DismissBackupReminderAction
+  | RecordExportAction;
 
 export function createClassGroup(payload: CreateClassGroupAction["payload"]): CreateClassGroupAction {
   return { type: "CREATE_CLASS_GROUP", payload };
@@ -38,4 +112,42 @@ export function updateStudent(payload: UpdateStudentAction["payload"]): UpdateSt
 
 export function deleteStudent(payload: DeleteStudentAction["payload"]): DeleteStudentAction {
   return { type: "DELETE_STUDENT", payload };
+}
+
+export function saveTimetableMaster(
+  payload: SaveTimetableMasterAction["payload"],
+): SaveTimetableMasterAction {
+  return { type: "SAVE_TIMETABLE_MASTER", payload };
+}
+
+export function saveWeeklyOverride(payload: SaveWeeklyOverrideAction["payload"]): SaveWeeklyOverrideAction {
+  return { type: "SAVE_WEEKLY_OVERRIDE", payload };
+}
+
+export function saveMemo(payload: SaveMemoAction["payload"]): SaveMemoAction {
+  return { type: "SAVE_MEMO", payload };
+}
+
+export function updateMemoShareStatus(
+  payload: UpdateMemoShareStatusAction["payload"],
+): UpdateMemoShareStatusAction {
+  return { type: "UPDATE_MEMO_SHARE_STATUS", payload };
+}
+
+export function deleteMemo(payload: DeleteMemoAction["payload"]): DeleteMemoAction {
+  return { type: "DELETE_MEMO", payload };
+}
+
+export function saveManualComment(payload: SaveManualCommentAction["payload"]): SaveManualCommentAction {
+  return { type: "SAVE_MANUAL_COMMENT", payload };
+}
+
+export function dismissBackupReminder(
+  payload: DismissBackupReminderAction["payload"],
+): DismissBackupReminderAction {
+  return { type: "DISMISS_BACKUP_REMINDER", payload };
+}
+
+export function recordExport(payload: RecordExportAction["payload"]): RecordExportAction {
+  return { type: "RECORD_EXPORT", payload };
 }
