@@ -50,7 +50,7 @@
 
 ### 型定義
 
-- [ ] **T-008** `types/entities.ts`を作成する
+- [x] **T-008** `types/entities.ts`を作成する
   - DoD: `ClassGroup`/`Student`/`Subject`/`TimetableSettings`/`TimetableMasterSlot`/`WeeklyTimetableOverride`/`Memo`/`Comment`/`Settings`/`BackupState`が design.md 4.1節の定義通りに実装され、`npm run type-check`(`tsc -b`)が通る
 - [ ] **T-009** `types/appState.ts`を作成する
   - DoD: `AppState`・`ExportedData`(design.md 4.1節・4.3節)が実装されている
