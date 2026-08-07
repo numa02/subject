@@ -1,7 +1,8 @@
 import { createContext, useContext, useReducer, type Dispatch, type ReactNode } from "react";
 import { localStorageRepository } from "../storage/localStorageRepository";
 import type { AppState } from "../types/appState";
-import { reducer, type Action } from "./reducer";
+import type { Action } from "./actions";
+import { reducer } from "./reducer";
 
 interface AppStateContextValue {
   state: AppState;

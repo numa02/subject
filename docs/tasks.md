@@ -93,8 +93,9 @@
 - [x] **T-022** `state/AppStateContext.tsx`を実装する(Context + Providerの雛形)
   - DoD: 初期状態(空の`AppState`)でProviderがレンダリングでき、`load()`結果が初期stateに反映される
   - 補足(2026-08-07): `state/reducer.ts`にプレースホルダのAction型(`{ type: "__NOOP__" }`)と恒等関数のreducerを先行作成した(Contextがusereducerの対象を必要とするため)。T-025で実際のAction型・reducerケースに置き換える。検証はjsdom/RTLを追加せず、`react-dom/server`の`renderToStaticMarkup`(Node環境で動作)で行った
-- [ ] **T-023** `state/actions.ts`: クラス・生徒関連のaction creatorを定義する
-  - DoD: F1・F2に対応するaction(作成・切替・編集・削除)の型と生成関数が実装されている
+- [x] **T-023** `state/actions.ts`: クラス・生徒関連のaction creatorを定義する
+  - DoD: F1・F2に対応するaction(作成・編集・削除)の型と生成関数が実装されている
+  - 補足(2026-08-07): 「選択中のクラス」の切替はreducerのactionにしない。design.md 3.1節の方針通りApp.tsxのローカルstate(`screen`/`screenParams`と同様の`useState`)で管理する。`AppState`(design.md 4.1節)に選択中クラスIDに相当するフィールドが存在しないこと、design.md 3.1節のコード例に含まれないことと整合させるための決定(tasks.md原文の「切替」表記との食い違いを解消)
 - [ ] **T-024** `state/actions.ts`: 時間割・メモ・所感(手動)・設定関連のaction creatorを定義する
   - DoD: F3・F4・F5・F6・F9(手動)・F12関連のactionの型と生成関数が実装されている
 - [ ] **T-025** `state/reducer.ts`の基本骨格とクラスaction(F1)を実装する
@@ -183,6 +184,7 @@
 - [ ] **T-057** ヘッダーとクラス切替セレクタを実装する(F1切替)
   - 依存: T-025, T-044
   - DoD: 2クラス以上登録時に切替でき、選択中クラスに紐づくデータのみが以降の画面に表示される
+  - 補足(2026-08-07): 「選択中のクラス」はApp.tsxのローカルstateで管理する(T-023補足参照)。reducer/AppStateへの依存はクラス一覧の参照(T-025)のみ
 - [ ] **T-058** ナビゲーション(デスクトップ)を実装する
   - DoD: screens.mdのナビゲーション項目がグルーピングされて表示される
 - [ ] **T-059** ナビゲーションのタブレット対応を実装する

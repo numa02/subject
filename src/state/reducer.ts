@@ -1,6 +1,5 @@
 import type { AppState } from "../types/appState";
-
-export type Action = { type: "__NOOP__" };
+import type { Action } from "./actions";
 
 export function reducer(state: AppState, _action: Action): AppState {
   return state;
