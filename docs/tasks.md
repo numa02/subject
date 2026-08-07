@@ -165,8 +165,9 @@
 - [x] **T-045** `DatePicker`を実装する
   - DoD: 単一日付モード・期間(開始日・終了日)モードの両方、`error`状態が実装されている
   - 補足(2026-08-07): `mode: "range"`時は単一の`ISODate`では表現できないため、`value`/`onChange`の型がmodeに応じて`ISODate | null`⇔`{ start; end }`に切り替わる判別可能ユニオン型でprops表を拡張した。範囲の妥当性検証(開始≦終了等)はコンポーネントに持ち込まず、`error`propの表示のみ担当する。
-- [ ] **T-046** `Toggle`を実装する
+- [x] **T-046** `Toggle`を実装する
   - DoD: on/off表示が色だけでなくラベルテキストとスイッチ位置で区別されている(design-principles.mdの方針)
+  - 補足(2026-08-07): `role="switch"`+`aria-checked`のbuttonとして実装し、現在の状態ラベル(`labelOn`/`labelOff`)をボタン内テキストとして常時表示する(アクセシブルネームも兼ねる)。
 - [ ] **T-047** `Tabs`を実装する
   - DoD: `default`/`selected`/`hover`/`focus`状態が実装されている
 - [ ] **T-048** `Table`を実装する
