@@ -1,6 +1,6 @@
 import { pruneRedundantOverrides } from "../domain/timetable";
 import type { AppState } from "../types/appState";
-import type { ClassGroup, Student, TimetableMasterSlot, WeeklyTimetableOverride } from "../types/entities";
+import type { ClassGroup, Memo, Student, TimetableMasterSlot, WeeklyTimetableOverride } from "../types/entities";
 import type { Action } from "./actions";
 
 function nextClassNumber(classGroups: ClassGroup[], grade: number | "特支"): number {
@@ -163,6 +163,51 @@ export function reducer(state: AppState, action: Action): AppState {
             : o,
         ),
       };
+    }
+
+    case "SAVE_MEMO": {
+      const { studentId, subjectId, date, period, text, shareStatus } = action.payload;
+      const existingIndex = state.memos.findIndex(
+        (m) =>
+          m.studentId === studentId && m.subjectId === subjectId && m.date === date && m.period === period,
+      );
+      const now = new Date().toISOString();
+
+      if (existingIndex === -1) {
+        const newMemo: Memo = {
+          id: crypto.randomUUID(),
+          studentId,
+          subjectId,
+          date,
+          period,
+          text,
+          shareStatus,
+          createdAt: now,
+          updatedAt: now,
+        };
+        return { ...state, memos: [...state.memos, newMemo] };
+      }
+
+      return {
+        ...state,
+        memos: state.memos.map((m, i) =>
+          i === existingIndex ? { ...m, text, shareStatus, updatedAt: now } : m,
+        ),
+      };
+    }
+
+    case "UPDATE_MEMO_SHARE_STATUS": {
+      const { memoId, shareStatus } = action.payload;
+      const now = new Date().toISOString();
+      return {
+        ...state,
+        memos: state.memos.map((m) => (m.id === memoId ? { ...m, shareStatus, updatedAt: now } : m)),
+      };
+    }
+
+    case "DELETE_MEMO": {
+      const { memoId } = action.payload;
+      return { ...state, memos: state.memos.filter((m) => m.id !== memoId) };
     }
 
     default:
