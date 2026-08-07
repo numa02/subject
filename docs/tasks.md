@@ -179,8 +179,9 @@
   - 補足(2026-08-07): `clickable`時は`role="button"`+`tabIndex=0`のdivとし、Enter/Spaceでも操作できるようにした(button要素にしなかったのは、Card内部に編集/削除ボタン等のインタラクティブ要素が入れ子になるケースを想定したため)。
 - [x] **T-050** `Badge`を実装する
   - DoD: `neutral`/`info`/`success`/`warning`のvariantが実装されている
-- [ ] **T-051** `Banner`を実装する
+- [x] **T-051** `Banner`を実装する
   - DoD: `info`/`warning`/`error`のvariantと、`dismissible`/`persistent`の両モードが実装されている
+  - 補足(2026-08-07): 閉じるボタンはcomponents.mdの指示通りButtonのiconOnlyを再利用した。
 - [x] **T-052** `ErrorMessage`を実装する
   - DoD: `color-error`のテキスト+アイコンで表示され、フォーム項目の直下に配置できる
   - 補足(2026-08-07): `role="alert"`を付与し、`aria-describedby`用の`id`を任意で受け取れるようにした(props表には無いがアクセシブルな関連付けに必要なため追加)。
