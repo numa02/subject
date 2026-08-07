@@ -129,8 +129,9 @@
 - [x] **T-035** デザイントークンの実装方式を決め、雛形を作成する
   - DoD: CSS変数(またはtheme.ts等)の方式を決定し、`docs/design/design-system.md`の各トークンを反映するファイルの雛形ができている
   - 補足(2026-08-07): 新規ライブラリは追加せず、プレーンCSSのカスタムプロパティ(`src/styles/`配下、`tokens.css`が各ファイルを`@import`で集約)を採用した。design-system.mdのトークン名が既にkebab-caseのCSS変数名と一致しており、design.md 2章の「不要な依存を増やさない」方針とも整合するため。`tokens.css`は`main.tsx`から読み込む(既存の`index.css`/`App.css`/`App.tsx`のVite雛形は本タスクの対象外のため未変更)。ディレクトリ構成を`docs/design.md` 3章に追記した
-- [ ] **T-036** グレースケール・状態色トークンを実装する
+- [x] **T-036** グレースケール・状態色トークンを実装する
   - DoD: `gray-0`〜`gray-900`・`gray-450`・`color-success`/`warning`/`error`/`info`が design-system.md の値通りに実装されている
+  - 補足(2026-08-07): 状態色の「背景用(薄)」は design-system.md 上に値はあるがトークン名が未定義だったため、`color-success-bg`/`color-warning-bg`/`color-error-bg`/`color-info-bg`と命名し、design-system.mdの表に追記した。Primary/Secondary/Accentは「未定」のため実装しない(T-113で確定)
 - [ ] **T-037** タイポグラフィトークンを実装する
   - DoD: フォントファミリー・`text-xs`〜`text-4xl`・行間・フォントウェイトが実装されている
 - [ ] **T-038** スペーシング・ボーダー半径・シャドウトークンを実装する

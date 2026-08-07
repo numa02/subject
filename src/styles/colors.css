@@ -1,0 +1,31 @@
+/*
+ * カラートークン(docs/design/design-system.md「カラーパレット」節)
+ *
+ * Primary / Secondary / Accent は design-system.md 上で「未定」のため、
+ * ここでは定義しない(仮の値を置かない)。確定はT-113で行う。
+ */
+:root {
+  /* グレースケール */
+  --gray-0: #ffffff;
+  --gray-50: #f7f7f8;
+  --gray-100: #eeeeef;
+  --gray-200: #e0e0e2;
+  --gray-300: #c7c7cb;
+  --gray-400: #a0a0a6;
+  --gray-450: #919199;
+  --gray-500: #74747b;
+  --gray-600: #57575e;
+  --gray-700: #3a3a40;
+  --gray-800: #242428;
+  --gray-900: #121214;
+
+  /* 状態色(Success / Warning / Error / Info) */
+  --color-success: #1c8655;
+  --color-success-bg: #e6f4ec;
+  --color-warning: #9f690b;
+  --color-warning-bg: #fbf0dd;
+  --color-error: #c4392b;
+  --color-error-bg: #fbeae8;
+  --color-info: #2563a6;
+  --color-info-bg: #e8f0f9;
+}
