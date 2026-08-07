@@ -1,4 +1,5 @@
 import { pruneRedundantOverrides } from "../domain/timetable";
+import { localStorageRepository } from "../storage/localStorageRepository";
 import type { AppState } from "../types/appState";
 import type {
   ClassGroup,
@@ -251,6 +252,23 @@ export function reducer(state: AppState, action: Action): AppState {
     case "RECORD_EXPORT": {
       const { exportedAt } = action.payload;
       return { ...state, backupState: { ...state.backupState, lastExportedAt: exportedAt } };
+    }
+
+    case "IMPORT_REPLACE": {
+      const { data } = action.payload;
+      // apiKey・backupStateはローカル専用のため、インポート内容によらず現在の値を温存する(design.md 4.3節)
+      const nextState: AppState = {
+        ...data,
+        settings: { ...data.settings, apiKey: state.settings.apiKey },
+        backupState: state.backupState,
+      };
+      // インポートは即座に確定させる操作のため、デバウンスをバイパスして同期的にsave()を呼ぶ(design.md 5.1節)。
+      // 保存に失敗した場合は状態を確定させず、直前の状態のままロールバックする(design.md 6.2節)
+      const result = localStorageRepository.save(nextState);
+      if (!result.ok) {
+        return state;
+      }
+      return nextState;
     }
 
     default:

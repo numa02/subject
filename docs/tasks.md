@@ -115,7 +115,7 @@
   - DoD: 所感を新規作成・編集保存でき、作成方法が`"manual"`として記録される
 - [x] **T-031** `state/reducer.ts`: 設定・バックアップ状態actionを実装する(F12用)
   - DoD: バナーを閉じた日付(`reminderDismissedDate`)の記録・エクスポート実行時刻(`lastExportedAt`)の更新が実装されている
-- [ ] **T-032** `state/reducer.ts`: インポート置換action(F10)を実装する
+- [x] **T-032** `state/reducer.ts`: インポート置換action(F10)を実装する
   - 依存: T-012, T-020
   - DoD: インポート時に`apiKey`と`BackupState`のローカル専用フィールドを温存したまま他フィールドが置き換わること、保存失敗時にロールバックされ状態が確定しないことが実装されている(design.md 4.3節・6.2節)
 - [ ] **T-033** `state/selectors.ts`を実装する

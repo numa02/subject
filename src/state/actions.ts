@@ -1,4 +1,5 @@
 import type { StudentImportRow } from "../domain/csvImport";
+import type { ExportedData } from "../types/appState";
 import type { DayOfWeek, ISODate, ISODateTime, Period, ShareStatus } from "../types/entities";
 
 // F1: クラス管理
@@ -84,6 +85,12 @@ export interface RecordExportAction {
   payload: { exportedAt: ISODateTime };
 }
 
+// F10: インポートによる全データ置換(design.md 4.3節・6.2節)
+export interface ImportReplaceAction {
+  type: "IMPORT_REPLACE";
+  payload: { data: ExportedData };
+}
+
 export type Action =
   | CreateClassGroupAction
   | ImportStudentsAction
@@ -96,7 +103,8 @@ export type Action =
   | DeleteMemoAction
   | SaveManualCommentAction
   | DismissBackupReminderAction
-  | RecordExportAction;
+  | RecordExportAction
+  | ImportReplaceAction;
 
 export function createClassGroup(payload: CreateClassGroupAction["payload"]): CreateClassGroupAction {
   return { type: "CREATE_CLASS_GROUP", payload };
@@ -150,4 +158,8 @@ export function dismissBackupReminder(
 
 export function recordExport(payload: RecordExportAction["payload"]): RecordExportAction {
   return { type: "RECORD_EXPORT", payload };
+}
+
+export function importReplace(payload: ImportReplaceAction["payload"]): ImportReplaceAction {
+  return { type: "IMPORT_REPLACE", payload };
 }
