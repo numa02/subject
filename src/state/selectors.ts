@@ -1,3 +1,4 @@
+import { shouldShowDailyBackupReminder } from "../domain/backupReminder";
 import { resolveEffectiveSlot } from "../domain/timetable";
 import type { AppState } from "../types/appState";
 import type { DayOfWeek, ISODate, Memo, Period } from "../types/entities";
@@ -78,4 +79,28 @@ export function selectStudentMemosBySubject(state: AppState, studentId: string):
   });
 
   return groups;
+}
+
+function hasAnyRecordedData(state: AppState): boolean {
+  return (
+    state.classGroups.length > 0 ||
+    state.students.length > 0 ||
+    state.memos.length > 0 ||
+    state.comments.length > 0 ||
+    state.timetableMasterSlots.length > 0
+  );
+}
+
+// F12: バナー表示要否(「本日未エクスポートかつデータが1件以上ある」)。
+// featuresはdomain/を直接呼び出さずstate/経由で参照する方針(CLAUDE.md)のため、
+// domain/backupReminder.tsの日付判定をここでラップする
+export function selectShouldShowBackupReminder(state: AppState, today: ISODate): boolean {
+  if (!hasAnyRecordedData(state)) {
+    return false;
+  }
+  return shouldShowDailyBackupReminder({
+    today,
+    lastExportedAt: state.backupState.lastExportedAt,
+    reminderDismissedDate: state.backupState.reminderDismissedDate,
+  });
 }

@@ -1,7 +1,12 @@
 import { useState } from "react";
+import { format } from "date-fns";
+import styles from "./App.module.css";
 import { Header } from "./features/layout/Header";
+import { ReminderBanner } from "./features/layout/ReminderBanner";
 import { resolveSelectedClassGroupId } from "./features/layout/classSelection";
+import { dismissBackupReminder } from "./state/actions";
 import { AppStateProvider, useAppState } from "./state/AppStateContext";
+import { selectShouldShowBackupReminder } from "./state/selectors";
 import type { ScreenId, ScreenParams } from "./types/screen";
 
 function App() {
@@ -13,7 +18,7 @@ function App() {
 }
 
 function AppShell() {
-  const { state } = useAppState();
+  const { state, dispatch } = useAppState();
   const [screen, setScreen] = useState<ScreenId>("weeklyTimetable");
   // screenParamsは各画面(section 5)が実装され次第参照する。現時点ではnavigateTo経由の書き込みのみ
   const [, setScreenParams] = useState<ScreenParams>({});
@@ -26,6 +31,11 @@ function AppShell() {
     setScreenParams((prev) => ({ ...prev, [next]: params }));
   }
 
+  // design.mdの方針: バナー表示判定はレンダーのたびに再計算するのみで、
+  // ポーリングやvisibilitychange監視での日付またぎ検知は行わない(3章)
+  const today = format(new Date(), "yyyy-MM-dd");
+  const showReminder = selectShouldShowBackupReminder(state, today);
+
   return (
     <>
       <Header
@@ -36,6 +46,14 @@ function AppShell() {
         onCreateClassGroup={() => navigateTo("classManagement")}
         onNavigate={navigateTo}
       />
+      <div className={styles.banners}>
+        <ReminderBanner
+          visible={showReminder}
+          onDismiss={() => dispatch(dismissBackupReminder({ date: today }))}
+          onBackupNow={() => navigateTo("backup")}
+        />
+      </div>
+      {/* 各画面はここに実装され次第切り替わる(section 5) */}
       <main />
     </>
   );

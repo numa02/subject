@@ -1,12 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
   selectEffectiveWeeklyTimetable,
+  selectShouldShowBackupReminder,
   selectStudentMemosByDate,
   selectStudentMemosBySubject,
 } from "../../../src/state/selectors";
 import { createEmptyAppState } from "../../../src/storage/localStorageRepository";
 import type { AppState } from "../../../src/types/appState";
-import type { Memo, TimetableMasterSlot, WeeklyTimetableOverride } from "../../../src/types/entities";
+import type {
+  ClassGroup,
+  Memo,
+  TimetableMasterSlot,
+  WeeklyTimetableOverride,
+} from "../../../src/types/entities";
 
 describe("selectEffectiveWeeklyTimetable", () => {
   it("resolves each configured slot from the master, omitting unconfigured slots", () => {
@@ -116,5 +122,55 @@ describe("selectStudentMemosBySubject", () => {
         memos: [expect.objectContaining({ id: "m3" }), expect.objectContaining({ id: "m1" })],
       },
     ]);
+  });
+});
+
+describe("selectShouldShowBackupReminder", () => {
+  const classGroup: ClassGroup = {
+    id: "class-1",
+    grade: 1,
+    classNumber: 1,
+    displayName: "1年1組",
+    createdAt: "2026-08-01T00:00:00.000Z",
+  };
+
+  it("returns false when there is no recorded data yet, even if never exported", () => {
+    const state: AppState = createEmptyAppState();
+
+    expect(selectShouldShowBackupReminder(state, "2026-08-07")).toBe(false);
+  });
+
+  it("returns true when data exists and today has not been exported or dismissed", () => {
+    const state: AppState = { ...createEmptyAppState(), classGroups: [classGroup] };
+
+    expect(selectShouldShowBackupReminder(state, "2026-08-07")).toBe(true);
+  });
+
+  it("returns false when already exported today", () => {
+    const state: AppState = {
+      ...createEmptyAppState(),
+      classGroups: [classGroup],
+      backupState: {
+        lastExportedAt: "2026-08-07T09:00:00.000Z",
+        reminderDismissedDate: null,
+        yearEndCleanupDoneForFiscalYear: null,
+      },
+    };
+
+    expect(selectShouldShowBackupReminder(state, "2026-08-07")).toBe(false);
+  });
+
+  it("returns false when the reminder was already dismissed today", () => {
+    const state: AppState = {
+      ...createEmptyAppState(),
+      classGroups: [classGroup],
+      backupState: {
+        lastExportedAt: null,
+        reminderDismissedDate: "2026-08-07",
+        yearEndCleanupDoneForFiscalYear: null,
+      },
+    };
+
+    expect(selectShouldShowBackupReminder(state, "2026-08-07")).toBe(false);
   });
 });
