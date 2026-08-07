@@ -70,7 +70,7 @@
   - DoD: `StorageQuotaExceededError`/`StorageUnknownError`/`ImportValidationError`/`ImportTooLargeError`が design.md 6.1節通りに実装されている(AI関連のエラークラスはPart 2で追加)
 - [x] **T-014** `errors/errorMessages.ts`を実装する(MVP分のエラーコードのみ)
   - DoD: `storage/*`・`import/*`のエラーコードに対応する日本語メッセージが一元管理されている
-- [ ] **T-015** `errors/sanitize.ts`を実装しテストを書く
+- [x] **T-015** `errors/sanitize.ts`を実装しテストを書く
   - DoD: `sanitizeErrorMessage()`がURLクエリパラメータや`key=`等のパターンを除去することがテストで検証されている(design.md 6.4節)
 
 ### ドメインロジック(MVP分)
