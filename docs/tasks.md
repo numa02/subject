@@ -159,8 +159,9 @@
 - [x] **T-043** `Textarea`を実装する
   - DoD: 標準/大の行数バリエーション、`default`/`hover`/`focus`/`error`/`disabled`状態が実装されている
   - 補足(2026-08-07): props表に`error`が無いが状態一覧には`error`があるため、Inputと同様に`error?: string`を補って実装した。
-- [ ] **T-044** `Select`を実装する
+- [x] **T-044** `Select`を実装する
   - DoD: `default`/`hover`/`open`/`focus`/`disabled`(選択肢0件時)状態が実装されている
+  - 補足(2026-08-07): ネイティブ`<select>`ベース。`open`状態はCSSの`:open`疑似クラスで表現した(未対応ブラウザでは単に無視される進行的機能強化)。
 - [ ] **T-045** `DatePicker`を実装する
   - DoD: 単一日付モード・期間(開始日・終了日)モードの両方、`error`状態が実装されている
 - [ ] **T-046** `Toggle`を実装する
