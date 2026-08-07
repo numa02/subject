@@ -66,7 +66,7 @@
 
 ### エラー基盤
 
-- [ ] **T-013** `errors/AppError.ts`を実装する
+- [x] **T-013** `errors/AppError.ts`を実装する
   - DoD: `StorageQuotaExceededError`/`StorageUnknownError`/`ImportValidationError`/`ImportTooLargeError`が design.md 6.1節通りに実装されている(AI関連のエラークラスはPart 2で追加)
 - [ ] **T-014** `errors/errorMessages.ts`を実装する(MVP分のエラーコードのみ)
   - DoD: `storage/*`・`import/*`のエラーコードに対応する日本語メッセージが一元管理されている
