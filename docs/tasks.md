@@ -35,7 +35,7 @@
   - DoD: `strict`モードが有効で、`tsc --noEmit`がエラーなく完了する
 - [x] **T-004** 依存パッケージを導入する(papaparse, date-fns, vitest, 型定義一式)
   - DoD: `package.json`に依存が記載され、`npm install`が成功する
-- [ ] **T-005** Vitestを設定し、動作確認用のサンプルテストを1件通す
+- [x] **T-005** Vitestを設定し、動作確認用のサンプルテストを1件通す
   - DoD: `npx vitest run`が成功する
 - [ ] **T-006** `index.html`にCSPの`<meta>`タグを設定する(design.md 6.4節)
   - DoD: `connect-src`がOpenAI/Anthropic/Google Geminiの3ドメインと`'self'`のみに制限されている(MVP時点ではAI未実装のため、設定のみ先に入れておく)
