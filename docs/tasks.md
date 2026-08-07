@@ -59,7 +59,7 @@
 
 - [x] **T-010** `storage/schema.ts`を実装する
   - DoD: ストレージキー`kyoshitsu-note:v1`と`schemaVersion = 1`が定義されている
-- [ ] **T-011** `storage/debounce.ts`を実装しテストを書く
+- [x] **T-011** `storage/debounce.ts`を実装しテストを書く
   - DoD: 500msデバウンスが単体テストで検証されている(タイマーをモックして連続呼び出しが1回にまとまることを確認)
 - [ ] **T-012** `storage/localStorageRepository.ts`を実装しテストを書く
   - DoD: `load()`がキー不在・破損時に空の`AppState`を返すこと、`save()`が容量超過時に`{ ok: false, error: "quota-exceeded" }`を返すことがテストで検証されている(design.md 5.1節)
