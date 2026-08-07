@@ -217,9 +217,10 @@
   - 依存: T-021, T-051
   - DoD: 本日未エクスポートかつデータが1件以上ある場合に表示され、閉じるとその日は再表示されない
   - 補足(2026-08-07): 「データが1件以上ある」の判定を含む`selectShouldShowBackupReminder`を`state/selectors.ts`に追加し、内部で`domain/backupReminder.ts`を呼び出す(featuresはdomainを直接呼ばずstate経由で参照するCLAUDE.mdの方針に合わせるため)。`features/layout/ReminderBanner.tsx`の「今すぐバックアップ」ボタンは`navigateTo("backup")`、閉じるボタンは`dismissBackupReminder`をdispatchする。ブラウザでクラス2件をlocalStorageに投入し、バナー表示→閉じる→再読み込みで再表示されないことを実機確認した
-- [ ] **T-061** 保存エラーバナーを結線する(F13)
+- [x] **T-061** 保存エラーバナーを結線する(F13)
   - 依存: T-012, T-051
   - DoD: localStorage容量超過時にグローバルにエラーバナーが表示され、エクスポート画面への導線を含む
+  - 補足(2026-08-07): `state/AppStateContext.tsx`の`createDebouncedAppStateSaver`に保存結果を受け取る任意のコールバック引数を追加(既存の呼び出し方は変更なし、非破壊的変更)。`AppStateProvider`はこれで`saveError`をstateに持ち`useAppState()`から取得できるようにした。`features/layout/SaveErrorBanner.tsx`は`errors/errorMessages.ts`の`getErrorMessage()`でメッセージを表示し、persistent(閉じるボタン無し)+「エクスポート画面へ」ボタン(`navigateTo("backup")`)を持つ。保存エラーとバックアップ促しバナーが両方該当する場合は保存エラーを先に描画する(screens.md「両方表示される場合は保存エラーを優先表示する」)。ブラウザで`localStorage.setItem`を一時的にQuotaExceededErrorを投げるよう差し替え、実際にdispatchを発生させてバナー表示・優先順位・メッセージ内容を実機確認した
 
 ### クラス管理画面(F1)
 

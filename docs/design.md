@@ -71,6 +71,8 @@ src/
                                  # WeeklyTimetableOverride / Memo / Comment / Settings /
                                  # TimetableSettings / BackupState
     appState.ts                  # AppState(永続化ルート)、ExportedData(エクスポート用の絞り込み型)
+    screen.ts                     # ScreenId/ScreenParams(3.1節)。状態自体はApp.tsxが保持し、
+                                    # features/layout/がApp.tsxへ逆依存せずに参照できるよう型のみここに置く
 
   storage/
     localStorageRepository.ts   # load()/save()。容量超過等のエラーを型で返す。save()はデバウンスして呼ばれる(6章)
@@ -128,7 +130,11 @@ src/
       SettingsPage.tsx                # AIプロバイダ・APIキー設定
       BackupPage.tsx                   # F10
     layout/
+      Header.tsx                       # 全体レイアウト(F1切替)。クラス切替セレクタ+Navを配置
+      Nav.tsx                           # 主要ナビゲーション(3グループにグルーピング、タブレット幅で格納メニュー化)
+      classSelection.ts                  # 選択中クラスIDの解決(AppStateに含めないApp.tsxローカルUI状態の補助関数)
       ReminderBanner.tsx               # F12(日次バックアップ促し)
+      SaveErrorBanner.tsx               # F13(保存容量超過時のグローバルエラーバナー、新規)
       YearEndCleanupBanner.tsx          # 年度末クリーンアップ促し(4.5節、新規)
 
   components/                    # 汎用UI(ドメイン非依存)。一覧はdocs/design/components.mdを正とする

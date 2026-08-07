@@ -3,6 +3,7 @@ import { format } from "date-fns";
 import styles from "./App.module.css";
 import { Header } from "./features/layout/Header";
 import { ReminderBanner } from "./features/layout/ReminderBanner";
+import { SaveErrorBanner } from "./features/layout/SaveErrorBanner";
 import { resolveSelectedClassGroupId } from "./features/layout/classSelection";
 import { dismissBackupReminder } from "./state/actions";
 import { AppStateProvider, useAppState } from "./state/AppStateContext";
@@ -18,7 +19,7 @@ function App() {
 }
 
 function AppShell() {
-  const { state, dispatch } = useAppState();
+  const { state, dispatch, saveError } = useAppState();
   const [screen, setScreen] = useState<ScreenId>("weeklyTimetable");
   // screenParamsは各画面(section 5)が実装され次第参照する。現時点ではnavigateTo経由の書き込みのみ
   const [, setScreenParams] = useState<ScreenParams>({});
@@ -47,6 +48,8 @@ function AppShell() {
         onNavigate={navigateTo}
       />
       <div className={styles.banners}>
+        {/* screens.md: 両方表示される場合は保存エラー(F13)を優先表示する */}
+        <SaveErrorBanner errorCode={saveError?.error ?? null} onGoToBackup={() => navigateTo("backup")} />
         <ReminderBanner
           visible={showReminder}
           onDismiss={() => dispatch(dismissBackupReminder({ date: today }))}
