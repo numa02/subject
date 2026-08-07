@@ -32,7 +32,7 @@
 - [x] **T-002** ディレクトリ構成の雛形を作成する(design.md 3章)
   - DoD: `src/{types,storage,state,domain,ai,features,components,errors}`の空ディレクトリと`.gitkeep`または最小限のindexファイルが作成されている
 - [x] **T-003** `tsconfig.json`を設定する
-  - DoD: `strict`モードが有効で、`tsc --noEmit`がエラーなく完了する
+  - DoD: `strict`モードが有効で、`npm run type-check`(`tsc -b`)がエラーなく完了する
 - [x] **T-004** 依存パッケージを導入する(papaparse, date-fns, vitest, 型定義一式)
   - DoD: `package.json`に依存が記載され、`npm install`が成功する
 - [x] **T-005** Vitestを設定し、動作確認用のサンプルテストを1件通す
@@ -51,7 +51,7 @@
 ### 型定義
 
 - [ ] **T-008** `types/entities.ts`を作成する
-  - DoD: `ClassGroup`/`Student`/`Subject`/`TimetableSettings`/`TimetableMasterSlot`/`WeeklyTimetableOverride`/`Memo`/`Comment`/`Settings`/`BackupState`が design.md 4.1節の定義通りに実装され、`tsc --noEmit`が通る
+  - DoD: `ClassGroup`/`Student`/`Subject`/`TimetableSettings`/`TimetableMasterSlot`/`WeeklyTimetableOverride`/`Memo`/`Comment`/`Settings`/`BackupState`が design.md 4.1節の定義通りに実装され、`npm run type-check`(`tsc -b`)が通る
 - [ ] **T-009** `types/appState.ts`を作成する
   - DoD: `AppState`・`ExportedData`(design.md 4.1節・4.3節)が実装されている
 
@@ -329,7 +329,7 @@
 - [ ] **T-095** MVP分のエラーハンドリング対応表を実機確認する(design.md 6.2節)
   - DoD: F13・F10(インポート形式不正/サイズ超過/ロールバック)・F3(起算日未入力)の各行が実際に再現・確認できる
 - [ ] **T-096** CIを設定する(design.md 7.4節)
-  - DoD: pushをトリガーに`tsc --noEmit`と`vitest run`が実行されるCI設定ファイルが追加されている
+  - DoD: pushをトリガーに`npm run type-check`(`tsc -b`)と`npm run test`(`vitest run`)が実行されるCI設定ファイルが追加されている
 - [ ] **T-097** ビルド確認・静的ホスティングへのデプロイ手順を整理する
   - DoD: `npm run build`の成果物がローカルの静的サーバーで問題なく動作することを確認し、手順をメモに残す(ホスティング先自体は`docs/requirements.md`の未決事項)
 - [ ] **T-098** READMEを作成する
