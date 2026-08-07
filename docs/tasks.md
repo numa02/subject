@@ -173,8 +173,9 @@
   - DoD: `neutral`/`info`/`success`/`warning`のvariantが実装されている
 - [ ] **T-051** `Banner`を実装する
   - DoD: `info`/`warning`/`error`のvariantと、`dismissible`/`persistent`の両モードが実装されている
-- [ ] **T-052** `ErrorMessage`を実装する
+- [x] **T-052** `ErrorMessage`を実装する
   - DoD: `color-error`のテキスト+アイコンで表示され、フォーム項目の直下に配置できる
+  - 補足(2026-08-07): `role="alert"`を付与し、`aria-describedby`用の`id`を任意で受け取れるようにした(props表には無いがアクセシブルな関連付けに必要なため追加)。
 - [ ] **T-053** `Modal`を実装する
   - DoD: `sm`/`md`サイズ、`open`/`closing`の最小限の遷移が実装されている。`Esc`キーで閉じられる
 - [ ] **T-054** `ConfirmDialog`を実装する

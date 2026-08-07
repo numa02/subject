@@ -1,0 +1,19 @@
+.errorMessage {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  margin: var(--space-1) 0 0;
+  text-align: left;
+  color: var(--color-error);
+  /* design-system.mdのガードレール: エラーメッセージはtext-base(16px)以上を使う */
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+}
+
+.icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  fill: currentColor;
+}
