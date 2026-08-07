@@ -77,7 +77,7 @@
 
 - [x] **T-016** `domain/pseudonym.ts`を実装しテストを書く
   - DoD: `buildPseudonymCode`/`resolveStudentByPseudonymCode`が実装され、桁境界(組番号・出席番号が2桁になる場合等)で衝突しないことがテストで検証されている。学年が`"特支"`の場合にコードの学年部分が`"特"`になること、`"特"`から始まるコードの逆引きが`grade === "特支"`のクラスに正しく解決されることもテストで検証されている(design.md 7.2節)
-- [ ] **T-017** `domain/week.ts`を実装しテストを書く
+- [x] **T-017** `domain/week.ts`を実装しテストを書く
   - DoD: 起算日を含む週が「第1週」になること、年またぎ・うるう年をまたぐ週番号計算がテストで検証されている(design.md 7.2節)
 - [ ] **T-018** `domain/timetable.ts`を実装しテストを書く
   - DoD: `resolveEffectiveSlot`で、`subjectId`・`classGroupId`それぞれ独立に、上書きが非nullならその値、nullならマスタの値が採用されることがテストで検証されている。`pruneRedundantOverrides`で、フィールドごとにマスタの現在値と比較し、一致したフィールドがnullに戻ること、両フィールドがnullになったレコードが配列から除外されることがテストで検証されている(F3・F4、design.md 5.2節・6.3節)
