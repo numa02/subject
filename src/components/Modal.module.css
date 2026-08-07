@@ -1,0 +1,51 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background-color: rgba(18, 18, 20, 0.4);
+}
+
+.dialog {
+  width: 100%;
+  padding: var(--space-6);
+  background-color: var(--gray-0);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  text-align: left;
+  opacity: 1;
+  transition: opacity 0.15s ease;
+}
+
+/* design-principlesの「不要な演出を入れない」方針に沿い、closingの退出のみ最小限に遷移させる */
+.overlay[data-phase='closing'] .dialog {
+  opacity: 0;
+}
+
+.sm {
+  max-width: 400px;
+}
+
+.md {
+  max-width: 560px;
+}
+
+.header {
+  margin-bottom: var(--space-4);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--font-bold);
+  color: var(--gray-900);
+}
+
+.body {
+  color: var(--gray-800);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+}
