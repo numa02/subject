@@ -61,7 +61,7 @@
 | install | `npm install` | |
 | dev | `npm run dev` | Viteの開発サーバー(標準構成を想定) |
 | test | `npx vitest run` | 現状`domain/`の単体テストのみ(7.1節フェーズ1) |
-| type-check | `npx tsc --noEmit` | CI相当(design.md 7.4節) |
+| type-check | `npx tsc -b` | CI相当(design.md 7.4節)。ルートの`tsconfig.json`はproject references構成(`files: []`)のため、`-b`(ビルドモード)なしの素の`tsc --noEmit`は対象ファイル0件で常に成功してしまい型チェックが機能しない。各参照先(`tsconfig.app.json`/`tsconfig.node.json`)は`noEmit: true`のため、`-b`実行時も実ファイルは出力されない |
 | lint | **未定** | design.mdで意図的に先送り。導入したらコマンドをここに追記する |
 | build | `npm run build` | Viteの本番ビルド(標準構成を想定) |
 

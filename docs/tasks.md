@@ -37,6 +37,9 @@
   - DoD: `package.json`に依存が記載され、`npm install`が成功する
 - [x] **T-005** Vitestを設定し、動作確認用のサンプルテストを1件通す
   - DoD: `npx vitest run`が成功する
+- [x] **T-005b** `test/`配下を`tsc`の型チェック対象に含める(2026-08-07 追加)
+  - DoD: `tsconfig.app.json`の`include`に`test`を追加し、`test/`配下の型エラーが`npx tsc -b`で検出されることを確認する(Vitestはトランスパイルのみで型チェックをしないため、現状`test/`配下の型エラーが型チェックコマンド・`vitest run`のどちらでも検出されないギャップがある)
+  - 補足(2026-08-07): ルートの`tsconfig.json`はproject references構成(`files: []`)のため、`-b`(ビルドモード)なしの素の`npx tsc --noEmit`は対象ファイル0件で常に成功し、型チェックとして機能しないことが判明した。正しい型チェックコマンドは`npx tsc -b`(詳細は`CLAUDE.md`の「よく使うコマンド」参照)。T-001・T-003・T-004・T-005のDoD確認時点ではこの誤ったコマンドで「成功」を確認していたが、`tsc -b`で再検証した結果いずれも型エラーは無かった(実装内容自体への影響はない)
 - [ ] **T-006** `index.html`にCSPの`<meta>`タグを設定する(design.md 6.4節)
   - DoD: `connect-src`がOpenAI/Anthropic/Google Geminiの3ドメインと`'self'`のみに制限されている(MVP時点ではAI未実装のため、設定のみ先に入れておく)
 - [ ] **T-007** `package.json`のスクリプトを整備する(dev/build/test/type-check)
