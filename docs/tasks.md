@@ -136,8 +136,9 @@
   - DoD: フォントファミリー・`text-xs`〜`text-4xl`・行間・フォントウェイトが実装されている
 - [x] **T-038** スペーシング・ボーダー半径・シャドウトークンを実装する
   - DoD: `space-1`〜`space-16`・`radius-sm`〜`radius-full`・`shadow-none`〜`shadow-lg`が実装されている
-- [ ] **T-039** フォーカスリングトークンを実装する
+- [x] **T-039** フォーカスリングトークンを実装する
   - DoD: `focus-ring-color`/`width`/`offset`が実装され、キーボードフォーカス時に視認できることを1つの要素で確認する
+  - 補足(2026-08-07): `:focus-visible`に対して常にリングを表示するグローバルルールを`src/styles/focus.css`に実装した。`npm run dev`+ブラウザでキーボードフォーカスして目視確認済み(2px `gray-900`のリングがoffset付きで表示される)。既存のVite雛形ボタン(`.counter`)は`App.css`側の独自`:focus-visible`ルール(紫色)がより詳細度が高く優先されるが、これは本タスク対象外の既存コードであり、画面実装時に置き換えられる想定
 - [ ] **T-040** ブレークポイントを実装する
   - DoD: `breakpoint-tablet`/`breakpoint-desktop`に対応するメディアクエリのユーティリティ(CSS変数またはbreakpoint定数)が実装されている
 

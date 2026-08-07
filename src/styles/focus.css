@@ -1,0 +1,17 @@
+/*
+ * フォーカスリングトークン(docs/design/design-system.md「フォーカス表示」節)
+ *
+ * ブラウザ標準のoutlineを消すだけの実装(代替表示なし)はしない方針のため、
+ * :focus-visible に対して常にこのリングを表示するグローバルルールを併せて定義する。
+ * 個別コンポーネント実装時もこのトークンを再利用すること。
+ */
+:root {
+  --focus-ring-color: var(--gray-900);
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+}
+
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
