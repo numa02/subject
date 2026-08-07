@@ -168,8 +168,9 @@
 - [x] **T-046** `Toggle`を実装する
   - DoD: on/off表示が色だけでなくラベルテキストとスイッチ位置で区別されている(design-principles.mdの方針)
   - 補足(2026-08-07): `role="switch"`+`aria-checked`のbuttonとして実装し、現在の状態ラベル(`labelOn`/`labelOff`)をボタン内テキストとして常時表示する(アクセシブルネームも兼ねる)。
-- [ ] **T-047** `Tabs`を実装する
+- [x] **T-047** `Tabs`を実装する
   - DoD: `default`/`selected`/`hover`/`focus`状態が実装されている
+  - 補足(2026-08-07): `role="tablist"`/`role="tab"`+`aria-selected`に加え、ARIA Authoring Practicesに沿って矢印キーでのタブ間移動を実装した。
 - [ ] **T-048** `Table`を実装する
   - DoD: リスト型・グリッド型(編集可能セル)の両方、行hoverが実装されている。空データ時は何も描画しない(EmptyStateに委譲する設計になっている)
 - [ ] **T-049** `Card`を実装する
