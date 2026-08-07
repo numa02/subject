@@ -1,6 +1,6 @@
 import { pruneRedundantOverrides } from "../domain/timetable";
 import type { AppState } from "../types/appState";
-import type { ClassGroup, Student, TimetableMasterSlot } from "../types/entities";
+import type { ClassGroup, Student, TimetableMasterSlot, WeeklyTimetableOverride } from "../types/entities";
 import type { Action } from "./actions";
 
 function nextClassNumber(classGroups: ClassGroup[], grade: number | "特支"): number {
@@ -115,6 +115,53 @@ export function reducer(state: AppState, action: Action): AppState {
         timetableSettings: { baseDate },
         timetableMasterSlots: newMasterSlots,
         weeklyTimetableOverrides: prunedOverrides,
+      };
+    }
+
+    case "SAVE_WEEKLY_OVERRIDE": {
+      const { weekStartDate, dayOfWeek, period, subjectId, classGroupId } = action.payload;
+      const masterSlot = state.timetableMasterSlots.find(
+        (s) => s.dayOfWeek === dayOfWeek && s.period === period,
+      );
+      // マスタの現在値と一致するフィールドはnullに強制する(UIが誤って非nullで送ってきても上書きを作らせない)
+      const effectiveSubjectId =
+        masterSlot !== undefined && subjectId === masterSlot.subjectId ? null : subjectId;
+      const effectiveClassGroupId =
+        masterSlot !== undefined && classGroupId === masterSlot.classGroupId ? null : classGroupId;
+
+      const existingIndex = state.weeklyTimetableOverrides.findIndex(
+        (o) => o.weekStartDate === weekStartDate && o.dayOfWeek === dayOfWeek && o.period === period,
+      );
+
+      if (effectiveSubjectId === null && effectiveClassGroupId === null) {
+        if (existingIndex === -1) {
+          return state;
+        }
+        return {
+          ...state,
+          weeklyTimetableOverrides: state.weeklyTimetableOverrides.filter((_, i) => i !== existingIndex),
+        };
+      }
+
+      if (existingIndex === -1) {
+        const newOverride: WeeklyTimetableOverride = {
+          id: crypto.randomUUID(),
+          weekStartDate,
+          dayOfWeek,
+          period,
+          subjectId: effectiveSubjectId,
+          classGroupId: effectiveClassGroupId,
+        };
+        return { ...state, weeklyTimetableOverrides: [...state.weeklyTimetableOverrides, newOverride] };
+      }
+
+      return {
+        ...state,
+        weeklyTimetableOverrides: state.weeklyTimetableOverrides.map((o, i) =>
+          i === existingIndex
+            ? { ...o, subjectId: effectiveSubjectId, classGroupId: effectiveClassGroupId }
+            : o,
+        ),
       };
     }
 
