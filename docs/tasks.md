@@ -113,7 +113,7 @@
   - DoD: 同一生徒・科目・日付・時限のメモが1件に保たれる(上書き)こと、新規メモの`shareStatus`初期値が`"shared"`であることが実装されている
 - [x] **T-030** `state/reducer.ts`: 所感(手動作成)action(F9)を実装する
   - DoD: 所感を新規作成・編集保存でき、作成方法が`"manual"`として記録される
-- [ ] **T-031** `state/reducer.ts`: 設定・バックアップ状態actionを実装する(F12用)
+- [x] **T-031** `state/reducer.ts`: 設定・バックアップ状態actionを実装する(F12用)
   - DoD: バナーを閉じた日付(`reminderDismissedDate`)の記録・エクスポート実行時刻(`lastExportedAt`)の更新が実装されている
 - [ ] **T-032** `state/reducer.ts`: インポート置換action(F10)を実装する
   - 依存: T-012, T-020

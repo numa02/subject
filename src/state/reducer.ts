@@ -243,6 +243,16 @@ export function reducer(state: AppState, action: Action): AppState {
       };
     }
 
+    case "DISMISS_BACKUP_REMINDER": {
+      const { date } = action.payload;
+      return { ...state, backupState: { ...state.backupState, reminderDismissedDate: date } };
+    }
+
+    case "RECORD_EXPORT": {
+      const { exportedAt } = action.payload;
+      return { ...state, backupState: { ...state.backupState, lastExportedAt: exportedAt } };
+    }
+
     default:
       return state;
   }
