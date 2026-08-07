@@ -11,8 +11,25 @@ import type {
 } from "../types/entities";
 import type { Action } from "./actions";
 
-function nextClassNumber(classGroups: ClassGroup[], grade: number | "特支"): number {
-  return classGroups.filter((group) => group.grade === grade).length + 1;
+// 削除されたクラスのclassNumberは欠番のまま進める(要件定義の未決事項を「再利用しない」で解消)。
+// 現存するclassGroupsの最大値+1だと、最大番号のクラスを削除した直後の新規作成でその番号を
+// 再利用してしまうため、削除されても減らないwatermark(AppState.classNumberWatermarks)を別途持つ
+function resolveClassNumberWatermarks(state: AppState): Partial<Record<string, number>> {
+  if (state.classNumberWatermarks) {
+    return state.classNumberWatermarks;
+  }
+  // このフィールド導入前に保存されたデータの後方互換: 現存クラスの最大値から補う
+  // (導入前は削除機能自体が無かったため、欠番は発生し得ず補完だけで整合する)
+  const backfilled: Partial<Record<string, number>> = {};
+  for (const group of state.classGroups) {
+    const key = String(group.grade);
+    backfilled[key] = Math.max(backfilled[key] ?? 0, group.classNumber);
+  }
+  return backfilled;
+}
+
+function nextClassNumber(watermarks: Partial<Record<string, number>>, grade: number | "特支"): number {
+  return (watermarks[String(grade)] ?? 0) + 1;
 }
 
 function isDuplicateAttendanceNumber(
@@ -33,14 +50,33 @@ export function reducer(state: AppState, action: Action): AppState {
   switch (action.type) {
     case "CREATE_CLASS_GROUP": {
       const { grade, displayName } = action.payload;
+      const watermarks = resolveClassNumberWatermarks(state);
+      const classNumber = nextClassNumber(watermarks, grade);
       const newClassGroup: ClassGroup = {
         id: crypto.randomUUID(),
         grade,
-        classNumber: nextClassNumber(state.classGroups, grade),
+        classNumber,
         displayName,
         createdAt: new Date().toISOString(),
       };
-      return { ...state, classGroups: [...state.classGroups, newClassGroup] };
+      return {
+        ...state,
+        classGroups: [...state.classGroups, newClassGroup],
+        classNumberWatermarks: { ...watermarks, [String(grade)]: classNumber },
+      };
+    }
+
+    case "DELETE_CLASS_GROUP": {
+      const { classGroupId } = action.payload;
+      // 生徒が1人以上登録されているクラスは削除できない(action全体を無視する)
+      const hasStudents = state.students.some((s) => s.classGroupId === classGroupId);
+      if (hasStudents) {
+        return state;
+      }
+      return {
+        ...state,
+        classGroups: state.classGroups.filter((g) => g.id !== classGroupId),
+      };
     }
 
     case "IMPORT_STUDENTS": {

@@ -17,6 +17,7 @@ function makeImportedData(): ExportedData {
   return {
     schemaVersion: 1,
     classGroups: [classGroup],
+    classNumberWatermarks: { "5": 1 },
     students: [],
     subjects: [],
     timetableSettings: { baseDate: "2026-04-06" },

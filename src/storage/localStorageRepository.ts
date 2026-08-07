@@ -12,6 +12,7 @@ export function createEmptyAppState(): AppState {
   return {
     schemaVersion: SCHEMA_VERSION,
     classGroups: [],
+    classNumberWatermarks: {},
     students: [],
     subjects: [],
     timetableSettings: { baseDate: null },

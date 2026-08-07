@@ -8,6 +8,12 @@ export interface CreateClassGroupAction {
   payload: { grade: number | "特支"; displayName: string };
 }
 
+// F1: クラス削除。生徒が1人以上登録されているクラスは削除できない(reducer側で無視する)
+export interface DeleteClassGroupAction {
+  type: "DELETE_CLASS_GROUP";
+  payload: { classGroupId: string };
+}
+
 // F2: 生徒名簿
 export interface ImportStudentsAction {
   type: "IMPORT_STUDENTS";
@@ -93,6 +99,7 @@ export interface ImportReplaceAction {
 
 export type Action =
   | CreateClassGroupAction
+  | DeleteClassGroupAction
   | ImportStudentsAction
   | UpdateStudentAction
   | DeleteStudentAction
@@ -108,6 +115,10 @@ export type Action =
 
 export function createClassGroup(payload: CreateClassGroupAction["payload"]): CreateClassGroupAction {
   return { type: "CREATE_CLASS_GROUP", payload };
+}
+
+export function deleteClassGroup(payload: DeleteClassGroupAction["payload"]): DeleteClassGroupAction {
+  return { type: "DELETE_CLASS_GROUP", payload };
 }
 
 export function importStudents(payload: ImportStudentsAction["payload"]): ImportStudentsAction {

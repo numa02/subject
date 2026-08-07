@@ -6,6 +6,7 @@ function makeValidExportedData(): ExportedData {
   return {
     schemaVersion: 1,
     classGroups: [],
+    classNumberWatermarks: {},
     students: [],
     subjects: [],
     timetableSettings: { baseDate: null },

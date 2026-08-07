@@ -303,6 +303,8 @@ interface BackupState {
 interface AppState {
   schemaVersion: number;         // 1固定で運用開始(4.4節)
   classGroups: ClassGroup[];
+  classNumberWatermarks: Partial<Record<string, number>>; // 学年区分(グレードの文字列化、または"特支")ごとの
+                                  // classNumber最大値。クラス削除後も減らさず、削除済み番号を再利用しない(F1、7.2節の未決事項を解消)
   students: Student[];
   subjects: Subject[];
   timetableSettings: TimetableSettings;

@@ -77,3 +77,15 @@
   font-size: var(--text-sm);
   color: var(--gray-500);
 }
+
+.submitRow {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-4);
+}
+
+.deleteIcon {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
