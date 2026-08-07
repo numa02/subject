@@ -1,0 +1,12 @@
+/*
+ * デザイントークンの集約エントリ(docs/design/design-system.md)
+ *
+ * 各トークンの値・用途は docs/design/design-system.md を正とする。
+ * ブレークポイント(breakpoint-*)はCSSカスタムプロパティが
+ * @media の条件式内で使えないため、CSSではなく ./breakpoints.ts の
+ * TypeScript定数として実装している(design.md 3章参照)。
+ */
+@import './colors.css';
+@import './typography.css';
+@import './spacing.css';
+@import './focus.css';

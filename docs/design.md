@@ -93,6 +93,15 @@ src/
     backupReminder.ts                    # 日次バックアップバナーの表示要否判定(F12)
     yearEndCleanup.ts                     # 年度末クリーンアップの要否判定(4.5節)
 
+  styles/                        # デザイントークン(docs/design/design-system.md準拠)
+    tokens.css                    # 各トークンファイルを@importで集約するエントリ。main.tsxから読み込む
+    colors.css                     # グレースケール・状態色
+    typography.css                  # フォントファミリー・サイズ・行間・ウェイト
+    spacing.css                      # スペーシング・ボーダー半径・シャドウ
+    focus.css                         # フォーカスリング + :focus-visible のグローバルルール
+    breakpoints.ts                     # ブレークポイント定数。CSSカスタムプロパティは@mediaの条件式内で
+                                         # 参照できないためTypeScript定数として実装する
+
   ai/
     types.ts                     # AiClient共通インターフェース
     openaiClient.ts
