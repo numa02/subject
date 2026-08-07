@@ -1,0 +1,13 @@
+.message {
+  margin: 0 0 var(--space-6);
+  color: var(--gray-800);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  text-align: left;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
