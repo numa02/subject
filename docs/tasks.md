@@ -57,7 +57,7 @@
 
 ### ストレージ層
 
-- [ ] **T-010** `storage/schema.ts`を実装する
+- [x] **T-010** `storage/schema.ts`を実装する
   - DoD: ストレージキー`kyoshitsu-note:v1`と`schemaVersion = 1`が定義されている
 - [ ] **T-011** `storage/debounce.ts`を実装しテストを書く
   - DoD: 500msデバウンスが単体テストで検証されている(タイマーをモックして連続呼び出しが1回にまとまることを確認)
