@@ -1,0 +1,61 @@
+.wrapper {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-base);
+}
+
+.table th {
+  padding: var(--space-3);
+  text-align: left;
+  color: var(--gray-700);
+  font-weight: var(--font-medium);
+  border-bottom: 1px solid var(--gray-450);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: var(--space-3);
+  text-align: left;
+  color: var(--gray-800);
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.table tbody tr:hover {
+  background-color: var(--gray-50);
+}
+
+.errorRow {
+  background-color: var(--color-error-bg);
+}
+
+.errorRow:hover {
+  background-color: var(--color-error-bg);
+}
+
+.errorLabel {
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--color-error);
+  white-space: nowrap;
+}
+
+.variantHeader {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
