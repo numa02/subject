@@ -1,0 +1,27 @@
+/*
+ * スペーシング・ボーダー半径・シャドウトークン
+ * (docs/design/design-system.md「スペーシング」「ボーダー半径」「シャドウ」節)
+ */
+:root {
+  /* スペーシング(8pxベース、space-1のみ4px単位の微調整用) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* ボーダー半径 */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* シャドウ */
+  --shadow-none: none;
+  --shadow-sm: 0 1px 2px rgba(18, 18, 20, 0.06);
+  --shadow-md: 0 4px 12px rgba(18, 18, 20, 0.1);
+  --shadow-lg: 0 12px 32px rgba(18, 18, 20, 0.14);
+}

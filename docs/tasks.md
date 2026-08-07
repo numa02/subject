@@ -134,7 +134,7 @@
   - 補足(2026-08-07): 状態色の「背景用(薄)」は design-system.md 上に値はあるがトークン名が未定義だったため、`color-success-bg`/`color-warning-bg`/`color-error-bg`/`color-info-bg`と命名し、design-system.mdの表に追記した。Primary/Secondary/Accentは「未定」のため実装しない(T-113で確定)
 - [x] **T-037** タイポグラフィトークンを実装する
   - DoD: フォントファミリー・`text-xs`〜`text-4xl`・行間・フォントウェイトが実装されている
-- [ ] **T-038** スペーシング・ボーダー半径・シャドウトークンを実装する
+- [x] **T-038** スペーシング・ボーダー半径・シャドウトークンを実装する
   - DoD: `space-1`〜`space-16`・`radius-sm`〜`radius-full`・`shadow-none`〜`shadow-lg`が実装されている
 - [ ] **T-039** フォーカスリングトークンを実装する
   - DoD: `focus-ring-color`/`width`/`offset`が実装され、キーボードフォーカス時に視認できることを1つの要素で確認する
