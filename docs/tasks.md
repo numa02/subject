@@ -90,8 +90,9 @@
 
 ### 状態管理
 
-- [ ] **T-022** `state/AppStateContext.tsx`を実装する(Context + Providerの雛形)
+- [x] **T-022** `state/AppStateContext.tsx`を実装する(Context + Providerの雛形)
   - DoD: 初期状態(空の`AppState`)でProviderがレンダリングでき、`load()`結果が初期stateに反映される
+  - 補足(2026-08-07): `state/reducer.ts`にプレースホルダのAction型(`{ type: "__NOOP__" }`)と恒等関数のreducerを先行作成した(Contextがusereducerの対象を必要とするため)。T-025で実際のAction型・reducerケースに置き換える。検証はjsdom/RTLを追加せず、`react-dom/server`の`renderToStaticMarkup`(Node環境で動作)で行った
 - [ ] **T-023** `state/actions.ts`: クラス・生徒関連のaction creatorを定義する
   - DoD: F1・F2に対応するaction(作成・切替・編集・削除)の型と生成関数が実装されている
 - [ ] **T-024** `state/actions.ts`: 時間割・メモ・所感(手動)・設定関連のaction creatorを定義する
