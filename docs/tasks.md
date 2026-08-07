@@ -156,8 +156,9 @@
 - [x] **T-042** `Input`を実装する
   - DoD: `text`/`number`/`password`のtype、`default`/`hover`/`focus`/`error`/`disabled`状態が実装されている
   - 補足(2026-08-07): `error`指定時に`ErrorMessage`(T-052)を直下に描画し、`aria-invalid`/`aria-describedby`(`useId`で生成)を付与した。
-- [ ] **T-043** `Textarea`を実装する
+- [x] **T-043** `Textarea`を実装する
   - DoD: 標準/大の行数バリエーション、`default`/`hover`/`focus`/`error`/`disabled`状態が実装されている
+  - 補足(2026-08-07): props表に`error`が無いが状態一覧には`error`があるため、Inputと同様に`error?: string`を補って実装した。
 - [ ] **T-044** `Select`を実装する
   - DoD: `default`/`hover`/`open`/`focus`/`disabled`(選択肢0件時)状態が実装されている
 - [ ] **T-045** `DatePicker`を実装する
