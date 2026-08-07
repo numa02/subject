@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { format } from "date-fns";
 import styles from "./App.module.css";
+import { ClassManagementPage } from "./features/classes/ClassManagementPage";
 import { Header } from "./features/layout/Header";
 import { ReminderBanner } from "./features/layout/ReminderBanner";
 import { SaveErrorBanner } from "./features/layout/SaveErrorBanner";
@@ -57,7 +58,7 @@ function AppShell() {
         />
       </div>
       {/* 各画面はここに実装され次第切り替わる(section 5) */}
-      <main />
+      <main>{screen === "classManagement" ? <ClassManagementPage /> : null}</main>
     </>
   );
 }
