@@ -83,7 +83,7 @@
   - DoD: `resolveEffectiveSlot`で、`subjectId`・`classGroupId`それぞれ独立に、上書きが非nullならその値、nullならマスタの値が採用されることがテストで検証されている。`pruneRedundantOverrides`で、フィールドごとにマスタの現在値と比較し、一致したフィールドがnullに戻ること、両フィールドがnullになったレコードが配列から除外されることがテストで検証されている(F3・F4、design.md 5.2節・6.3節)
 - [x] **T-019** `domain/csvImport.ts`を実装しテストを書く
   - DoD: 氏名/出席番号欠落行、出席番号重複行がエラー行として正しく分離されることがテストで検証されている(F2)
-- [ ] **T-020** `domain/validators.ts`を実装しテストを書く
+- [x] **T-020** `domain/validators.ts`を実装しテストを書く
   - DoD: 20MB超のファイルが拒否されること、不正な形式のJSONが拒否されることがテストで検証されている(F10)
 - [ ] **T-021** `domain/backupReminder.ts`を実装しテストを書く
   - DoD: 未エクスポート状態でtrueを返すこと、同日中に閉じた後はtrueを返さないこと、日付が変わると再度trueを返すことがテストで検証されている(F12)
