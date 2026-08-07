@@ -196,6 +196,8 @@ design-principles.mdのアクセシビリティ方針「フォーカス状態を
 
 `breakpoint-wide`時のコンテンツ最大幅(`max-width`)は**未定**。レイアウト実装時に決定する。
 
+**実装上の注意**: CSSカスタムプロパティは`@media`の条件式内で参照できないため、上記の値は`src/styles/breakpoints.ts`にTypeScript定数として実装している(他のトークンのようなCSSファイルではない)。
+
 ---
 
 ## 未定項目まとめ
