@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { validateImportFile, validateImportedData } from "../../../src/domain/validators";
+import { buildExportedData, validateImportFile, validateImportedData } from "../../../src/domain/validators";
+import { createEmptyAppState } from "../../../src/storage/localStorageRepository";
 import type { ExportedData } from "../../../src/types/appState";
 
 function makeValidExportedData(): ExportedData {
@@ -77,5 +78,35 @@ describe("validateImportedData", () => {
     const result = validateImportedData(data);
 
     expect(result.ok).toBe(false);
+  });
+});
+
+describe("buildExportedData", () => {
+  it("excludes apiKey and backupState", () => {
+    const state = {
+      ...createEmptyAppState(),
+      settings: { aiProvider: "openai" as const, apiKey: "sk-secret", model: "gpt-test" },
+      backupState: {
+        lastExportedAt: "2026-08-01T00:00:00.000Z",
+        reminderDismissedDate: "2026-08-06",
+        yearEndCleanupDoneForFiscalYear: 2025,
+      },
+    };
+
+    const exported = buildExportedData(state);
+
+    expect(exported).not.toHaveProperty("backupState");
+    expect(exported.settings).toEqual({ aiProvider: "openai", model: "gpt-test" });
+    expect(exported).not.toHaveProperty("apiKey");
+  });
+
+  it("keeps the rest of the domain data intact", () => {
+    const state = createEmptyAppState();
+
+    const exported = buildExportedData(state);
+
+    expect(exported.classGroups).toEqual(state.classGroups);
+    expect(exported.classNumberWatermarks).toEqual(state.classNumberWatermarks);
+    expect(exported.schemaVersion).toBe(state.schemaVersion);
   });
 });

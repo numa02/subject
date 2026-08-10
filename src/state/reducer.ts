@@ -304,7 +304,10 @@ export function reducer(state: AppState, action: Action): AppState {
       // 保存に失敗した場合は状態を確定させず、直前の状態のままロールバックする(design.md 6.2節)
       const result = localStorageRepository.save(nextState);
       if (!result.ok) {
-        return state;
+        // 内容はstateと同一だが、あえて新しい参照を返す。同一参照を返すとuseReducerが
+        // 再レンダーをバイパスし(Reactのbail-out挙動)、呼び出し元(SettingsPage)が
+        // 失敗を検知できなくなるため
+        return { ...state };
       }
       return nextState;
     }

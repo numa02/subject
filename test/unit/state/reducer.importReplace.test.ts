@@ -84,4 +84,17 @@ describe("reducer: IMPORT_REPLACE", () => {
 
     expect(next).toEqual(state);
   });
+
+  it("returns a new object reference when save fails, even though content is unchanged", () => {
+    // useReducerはreducerが同一参照を返すと再レンダーをバイパスするため(Reactのbail-out挙動)、
+    // 呼び出し元が失敗を検知できるよう、内容は同一でもあえて新しい参照を返す必要がある
+    vi.stubGlobal("localStorage", new QuotaExceededStorage());
+    const state = currentStateWithLocalOnlyFields();
+    const imported = makeImportedData();
+
+    const next = reducer(state, importReplace({ data: imported }));
+
+    expect(next).not.toBe(state);
+    expect(next.classGroups).toBe(state.classGroups);
+  });
 });

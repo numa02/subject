@@ -127,8 +127,8 @@ src/
       CommentGenerationPage.tsx      # F7, F8
       CommentEditor.tsx               # F9
     settings/
-      SettingsPage.tsx                # AIプロバイダ・APIキー設定
-      BackupPage.tsx                   # F10
+      SettingsPage.tsx                # 設定画面。AIプロバイダ・APIキー設定(Part 2・未実装)+エクスポート/インポート(F10、実装済み)
+                                        # を1画面にまとめる(2026-08-11、screens.md「設定画面」参照)
     layout/
       Header.tsx                       # 全体レイアウト(F1切替)。クラス切替セレクタ+Navを配置
       Nav.tsx                           # 主要ナビゲーション(3グループにグルーピング、タブレット幅で格納メニュー化)
@@ -184,7 +184,7 @@ package.json
 ```ts
 type ScreenId =
   | "weeklyTimetable" | "timetableMaster" | "classManagement" | "studentRoster"
-  | "lessonLog" | "studentMemoList" | "commentGeneration" | "settings" | "backup";
+  | "lessonLog" | "studentMemoList" | "commentGeneration" | "settings";
 
 // 画面ごとに渡しうる初期選択state。増える場合はここに画面名をキーとして追記する
 interface ScreenParams {

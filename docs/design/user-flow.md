@@ -168,7 +168,7 @@ flowchart TD
     Quota -->|"いいえ"| Success["保存成功"]
     Quota -->|"はい"| Fail["グローバルの保存エラーバナーを表示"]
     Fail --> Prompt["エクスポートしてデータを<br/>整理するよう促す"]
-    Prompt --> BackupPage["エクスポート/インポート画面へ"]
+    Prompt --> BackupPage["設定画面(エクスポート/インポート)へ"]
 ```
 
 ### 3-5. AI所感生成のエラー(F7)
@@ -195,7 +195,7 @@ flowchart TD
 flowchart TD
     Trigger{"エクスポートのきっかけ"}
     Trigger -->|"バックアップ促しバナーから"| BackupPage
-    Trigger -->|"設定/バックアップ画面へ自分で移動"| BackupPage["エクスポート/インポート画面"]
+    Trigger -->|"ナビの「設定」から自分で移動"| BackupPage["設定画面(エクスポート/インポート)"]
 
     BackupPage --> Export["エクスポートを実行"]
     Export --> Download["JSONファイルがダウンロードされる<br/>(APIキーは含まれない)"]

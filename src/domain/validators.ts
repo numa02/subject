@@ -1,6 +1,12 @@
-import type { ExportedData } from "../types/appState";
+import type { AppState, ExportedData } from "../types/appState";
 
 const MAX_IMPORT_FILE_SIZE_BYTES = 20 * 1024 * 1024; // 20MB(design.md 4.6節)
+
+// F10: エクスポート用にAppStateを絞り込む(APIキー・backupStateを除外、design.md 4.3節)
+export function buildExportedData(state: AppState): ExportedData {
+  const { settings, backupState: _backupState, ...rest } = state;
+  return { ...rest, settings: { aiProvider: settings.aiProvider, model: settings.model } };
+}
 
 export function validateImportFile(file: File): { ok: true } | { ok: false; reason: "too-large" } {
   if (file.size > MAX_IMPORT_FILE_SIZE_BYTES) {

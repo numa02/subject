@@ -10,6 +10,7 @@ import { ReminderBanner } from "./features/layout/ReminderBanner";
 import { SaveErrorBanner } from "./features/layout/SaveErrorBanner";
 import { resolveSelectedClassGroupId } from "./features/layout/classSelection";
 import { LessonLogPage } from "./features/lessonLog/LessonLogPage";
+import { SettingsPage } from "./features/settings/SettingsPage";
 import { StudentMemoListPage } from "./features/studentMemos/StudentMemoListPage";
 import { TimetableMasterPage } from "./features/timetable/TimetableMasterPage";
 import { WeeklyTimetablePage } from "./features/timetable/WeeklyTimetablePage";
@@ -77,11 +78,11 @@ function AppShell() {
       />
       <div className={styles.banners}>
         {/* screens.md: 両方表示される場合は保存エラー(F13)を優先表示する */}
-        <SaveErrorBanner errorCode={saveError?.error ?? null} onGoToBackup={() => navigateTo("backup")} />
+        <SaveErrorBanner errorCode={saveError?.error ?? null} onGoToBackup={() => navigateTo("settings")} />
         <ReminderBanner
           visible={showReminder}
           onDismiss={() => dispatch(dismissBackupReminder({ date: today }))}
-          onBackupNow={() => navigateTo("backup")}
+          onBackupNow={() => navigateTo("settings")}
         />
       </div>
       {/* 各画面はここに実装され次第切り替わる(section 5) */}
@@ -127,6 +128,7 @@ function AppShell() {
             onNavigateToStudentRoster={navigateToStudentRoster}
           />
         ) : null}
+        {screen === "settings" ? <SettingsPage /> : null}
       </main>
     </>
   );

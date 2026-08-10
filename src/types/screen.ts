@@ -11,8 +11,7 @@ export type ScreenId =
   | "lessonLog"
   | "studentMemoList"
   | "commentGeneration"
-  | "settings"
-  | "backup";
+  | "settings";
 
 // 画面ごとに渡しうる初期選択state。ScreenParams[S]をnavigateTo内で使うため、
 // 全ScreenIdをキーとして持たせる(値を渡さない画面はundefined)
@@ -25,5 +24,4 @@ export interface ScreenParams {
   studentMemoList?: { classGroupId: string; studentId: string };
   commentGeneration?: undefined;
   settings?: undefined;
-  backup?: undefined;
 }

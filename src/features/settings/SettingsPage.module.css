@@ -1,0 +1,78 @@
+.page {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4);
+}
+
+.title {
+  margin: 0 0 var(--space-6);
+  font-size: var(--text-3xl);
+  font-weight: var(--font-bold);
+  color: var(--gray-900);
+}
+
+.section {
+  margin-top: var(--space-2);
+}
+
+.sectionTitle {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-2xl);
+  font-weight: var(--font-bold);
+  color: var(--gray-900);
+}
+
+.sectionDescription {
+  margin: 0 0 var(--space-6);
+  font-size: var(--text-base);
+  color: var(--gray-600);
+}
+
+.card {
+  margin-top: var(--space-6);
+  padding: var(--space-5);
+  background-color: var(--gray-0);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+}
+
+.cardTitle {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: var(--font-bold);
+  color: var(--gray-900);
+}
+
+.cardDescription {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--gray-500);
+}
+
+.exportRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.exportDescription {
+  flex: 1 1 320px;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--gray-500);
+}
+
+.exportActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-shrink: 0;
+}
+
+.successText {
+  font-size: var(--text-sm);
+  color: var(--color-success);
+}
