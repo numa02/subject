@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { format } from "date-fns";
 import styles from "./App.module.css";
+import { getWeekStartDate } from "./domain/week";
 import { ClassManagementPage } from "./features/classes/ClassManagementPage";
 import { StudentRosterPage } from "./features/classes/StudentRosterPage";
 import { Header } from "./features/layout/Header";
@@ -30,6 +31,11 @@ function AppShell() {
   // design.md 3.1節: 直前の1画面のみを覚える単純な仕組み(複数階層の履歴は持たない)
   const [previousScreen, setPreviousScreen] = useState<ScreenId | null>(null);
   const [selectedClassGroupIdRaw, setSelectedClassGroupIdRaw] = useState<string | null>(null);
+  // 週次時間割画面の表示中の週。画面コンポーネント自体はscreenの切替で毎回アンマウントされるため、
+  // ここで保持しないと授業記録画面から「戻る」で戻った際に今週にリセットされてしまう
+  const [weeklyTimetableWeekStartDate, setWeeklyTimetableWeekStartDate] = useState(() =>
+    getWeekStartDate(format(new Date(), "yyyy-MM-dd")),
+  );
 
   const selectedClassGroupId = resolveSelectedClassGroupId(state.classGroups, selectedClassGroupIdRaw);
 
@@ -67,6 +73,8 @@ function AppShell() {
       <main>
         {screen === "weeklyTimetable" ? (
           <WeeklyTimetablePage
+            weekStartDate={weeklyTimetableWeekStartDate}
+            onWeekStartDateChange={setWeeklyTimetableWeekStartDate}
             onNavigateToTimetableMaster={() => navigateTo("timetableMaster")}
             onNavigateToLessonLog={(date, period) => navigateTo("lessonLog", { date, period })}
           />

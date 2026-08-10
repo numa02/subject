@@ -210,6 +210,8 @@ function navigateTo<S extends ScreenId>(next: S, params?: ScreenParams[S]): void
 
 **戻る操作**(screens.md「生徒別メモ一覧画面」2026-08-10節、2026-08-10 追加): `previousScreen`は`navigateTo`が呼ばれるたびに「切り替わる前の画面」で上書きされる、直前の1画面のみを覚える単純な仕組み(複数階層の履歴は持たない)。画面側の「戻る」操作は`navigateTo(previousScreen)`を呼ぶだけでよい(`previousScreen`がnullの場合、つまり起動直後で遷移元が無い場合は「戻る」操作自体を表示しない)。ブラウザの戻る/進むを使わない方針(1章)と同様、この機構もURL・ブラウザ履歴には依存しない。この仕組みは画面固有ではなく`App.tsx`が一元管理するため、生徒別メモ一覧画面だけでなく授業記録画面(screens.md「授業記録画面」2026-08-10節)でも同じ`previousScreen`をそのまま使い回している(2026-08-10、`AppShell`で実装済み)。
 
+**画面またぎで保持したい表示state**(2026-08-10 追加): 各画面コンポーネントは`main`内で`screen === "..."`の条件付きレンダリングによって出し入れされるため、画面を離れるたびにアンマウントされ、コンポーネント内の`useState`は失われる。週次時間割画面の表示中の週(`weekStartDate`)のように、他画面へ行って「戻る」で帰ってきたときも保持しておきたい表示stateは、その画面コンポーネント内ではなく`AppShell`側の`useState`として保持し、値と更新関数をpropsとして画面コンポーネントに渡す(`weekStartDate`/`onWeekStartDateChange`)。`screenParams`(遷移先へ渡す一度きりの初期値)とは役割が異なる点に注意。
+
 ## 4. データモデル(詳細)
 
 ### 4.1 永続化するルート構造

@@ -28,11 +28,11 @@ interface EditingCell {
   period: Period;
 }
 
-function todayIsoDate(): ISODate {
-  return format(new Date(), "yyyy-MM-dd");
-}
-
 export interface WeeklyTimetablePageProps {
+  // App.tsxが保持する(画面の再マウントをまたいで表示中の週を覚えておくため。
+  // 授業記録画面から「戻る」で本画面に戻った際、直前に見ていた週のまま表示する)
+  weekStartDate: ISODate;
+  onWeekStartDateChange: (weekStartDate: ISODate) => void;
   onNavigateToTimetableMaster: () => void;
   onNavigateToLessonLog: (date: ISODate, period: Period) => void;
 }
@@ -40,12 +40,13 @@ export interface WeeklyTimetablePageProps {
 // F4(週次時間割画面)。時間割マスタは教員1人につき1つの共通データのため、
 // この画面はヘッダーのクラス切替の影響を受けない
 export function WeeklyTimetablePage({
+  weekStartDate,
+  onWeekStartDateChange,
   onNavigateToTimetableMaster,
   onNavigateToLessonLog,
 }: WeeklyTimetablePageProps) {
   const { state, dispatch } = useAppState();
 
-  const [weekStartDate, setWeekStartDate] = useState<ISODate>(() => getWeekStartDate(todayIsoDate()));
   const [jumpDateInput, setJumpDateInput] = useState<ISODate | null>(null);
   const [jumpError, setJumpError] = useState<string | undefined>(undefined);
   const [editingCell, setEditingCell] = useState<EditingCell | null>(null);
@@ -66,11 +67,11 @@ export function WeeklyTimetablePage({
   }
 
   function goToPreviousWeek(): void {
-    setWeekStartDate((prev) => format(subWeeks(parseISO(prev), 1), "yyyy-MM-dd"));
+    onWeekStartDateChange(format(subWeeks(parseISO(weekStartDate), 1), "yyyy-MM-dd"));
   }
 
   function goToNextWeek(): void {
-    setWeekStartDate((prev) => format(addWeeks(parseISO(prev), 1), "yyyy-MM-dd"));
+    onWeekStartDateChange(format(addWeeks(parseISO(weekStartDate), 1), "yyyy-MM-dd"));
   }
 
   function handleJump(): void {
@@ -79,7 +80,7 @@ export function WeeklyTimetablePage({
       return;
     }
     setJumpError(undefined);
-    setWeekStartDate(getWeekStartDate(jumpDateInput));
+    onWeekStartDateChange(getWeekStartDate(jumpDateInput));
   }
 
   function openCellModal(dayOfWeek: DayOfWeek, period: Period): void {
