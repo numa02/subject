@@ -8,6 +8,7 @@ import { ReminderBanner } from "./features/layout/ReminderBanner";
 import { SaveErrorBanner } from "./features/layout/SaveErrorBanner";
 import { resolveSelectedClassGroupId } from "./features/layout/classSelection";
 import { TimetableMasterPage } from "./features/timetable/TimetableMasterPage";
+import { WeeklyTimetablePage } from "./features/timetable/WeeklyTimetablePage";
 import { dismissBackupReminder } from "./state/actions";
 import { AppStateProvider, useAppState } from "./state/AppStateContext";
 import { selectShouldShowBackupReminder } from "./state/selectors";
@@ -61,6 +62,9 @@ function AppShell() {
       </div>
       {/* 各画面はここに実装され次第切り替わる(section 5) */}
       <main>
+        {screen === "weeklyTimetable" ? (
+          <WeeklyTimetablePage onNavigateToTimetableMaster={() => navigateTo("timetableMaster")} />
+        ) : null}
         {screen === "timetableMaster" ? <TimetableMasterPage /> : null}
         {screen === "classManagement" ? <ClassManagementPage /> : null}
         {screen === "studentRoster" ? (

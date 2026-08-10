@@ -1,0 +1,137 @@
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4);
+}
+
+.title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-3xl);
+  font-weight: var(--font-bold);
+  color: var(--gray-900);
+}
+
+.subtitle {
+  margin: 0 0 var(--space-6);
+  font-size: var(--text-base);
+  color: var(--gray-600);
+}
+
+.selectorBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+  padding: var(--space-3);
+  background-color: var(--gray-0);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+}
+
+.navGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.weekLabel {
+  padding: 0 var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: var(--font-bold);
+  color: var(--gray-900);
+  white-space: nowrap;
+}
+
+.jumpGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.jumpLabel {
+  font-size: var(--text-sm);
+  color: var(--gray-500);
+  white-space: nowrap;
+}
+
+.gridWrapper {
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  background-color: var(--gray-0);
+}
+
+.gridWrapper :global(table) {
+  min-width: 720px;
+}
+
+.periodLabel {
+  font-weight: var(--font-medium);
+  color: var(--gray-700);
+}
+
+.hint {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+  color: var(--gray-500);
+}
+
+.emptyCell {
+  display: block;
+  padding: var(--space-2);
+  color: var(--gray-400);
+}
+
+.cellButton {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--space-2);
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--gray-800);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cellButton:hover {
+  background-color: var(--gray-50);
+}
+
+.cellBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.modalField {
+  display: block;
+  margin-bottom: var(--space-4);
+}
+
+.label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--gray-700);
+}
+
+.modalActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.modalActionsRight {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}

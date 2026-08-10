@@ -94,6 +94,31 @@ describe("resolveEffectiveSlot", () => {
     expect(result).toBeNull();
   });
 
+  it("follows a later change to the master's classGroupId when only the subject is overridden (T-074)", () => {
+    const overrides = [makeOverride({ subjectId: "subject-override", classGroupId: null })];
+
+    const beforeMasterEdit = resolveEffectiveSlot({
+      weekStartDate: "2026-08-03",
+      dayOfWeek: "mon",
+      period: 1,
+      masterSlots: [makeMasterSlot({ classGroupId: "class-master" })],
+      overrides,
+    });
+    expect(beforeMasterEdit).toEqual({ subjectId: "subject-override", classGroupId: "class-master" });
+
+    const afterMasterEdit = resolveEffectiveSlot({
+      weekStartDate: "2026-08-03",
+      dayOfWeek: "mon",
+      period: 1,
+      masterSlots: [makeMasterSlot({ classGroupId: "class-master-updated" })],
+      overrides,
+    });
+    expect(afterMasterEdit).toEqual({
+      subjectId: "subject-override",
+      classGroupId: "class-master-updated",
+    });
+  });
+
   it("ignores overrides for a different week", () => {
     const overrides = [
       makeOverride({ weekStartDate: "2026-08-10", subjectId: "subject-override", classGroupId: null }),
