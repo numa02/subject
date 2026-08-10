@@ -1,4 +1,4 @@
-import { addWeeks, format, parseISO, subWeeks } from "date-fns";
+import { addDays, addWeeks, format, parseISO, subWeeks } from "date-fns";
 import { useState } from "react";
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
@@ -34,11 +34,15 @@ function todayIsoDate(): ISODate {
 
 export interface WeeklyTimetablePageProps {
   onNavigateToTimetableMaster: () => void;
+  onNavigateToLessonLog: (date: ISODate, period: Period) => void;
 }
 
 // F4(週次時間割画面)。時間割マスタは教員1人につき1つの共通データのため、
 // この画面はヘッダーのクラス切替の影響を受けない
-export function WeeklyTimetablePage({ onNavigateToTimetableMaster }: WeeklyTimetablePageProps) {
+export function WeeklyTimetablePage({
+  onNavigateToTimetableMaster,
+  onNavigateToLessonLog,
+}: WeeklyTimetablePageProps) {
   const { state, dispatch } = useAppState();
 
   const [weekStartDate, setWeekStartDate] = useState<ISODate>(() => getWeekStartDate(todayIsoDate()));
@@ -122,6 +126,20 @@ export function WeeklyTimetablePage({ onNavigateToTimetableMaster }: WeeklyTimet
       )
     : false;
   const editingDayLabel = editingCell ? DAYS.find((d) => d.value === editingCell.dayOfWeek)?.label : "";
+  const editingCellDate = editingCell
+    ? format(
+        addDays(
+          parseISO(weekStartDate),
+          DAYS.findIndex((d) => d.value === editingCell.dayOfWeek),
+        ),
+        "yyyy-MM-dd",
+      )
+    : null;
+
+  function handleNavigateToLessonLog(): void {
+    if (!editingCell || !editingCellDate) return;
+    onNavigateToLessonLog(editingCellDate, editingCell.period);
+  }
 
   const rows = PERIODS.map((period) => ({ id: `period-${period}`, period }));
   const columns = [
@@ -231,6 +249,11 @@ export function WeeklyTimetablePage({ onNavigateToTimetableMaster }: WeeklyTimet
               onChange={setModalClassGroupId}
             />
           </label>
+          <div className={styles.modalLessonLogRow}>
+            <Button variant="text" size="sm" onClick={handleNavigateToLessonLog}>
+              この授業を記録する →
+            </Button>
+          </div>
           <div className={styles.modalActions}>
             {editingHasOverride && editingMasterSlot ? (
               <Button

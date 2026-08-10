@@ -189,6 +189,7 @@ type ScreenId =
 // 画面ごとに渡しうる初期選択state。増える場合はここに画面名をキーとして追記する
 interface ScreenParams {
   studentMemoList?: { classGroupId: string; studentId: string };
+  lessonLog?: { date: ISODate; period: Period };
 }
 
 // App.tsx
@@ -204,6 +205,8 @@ function navigateTo<S extends ScreenId>(next: S, params?: ScreenParams[S]): void
 ```
 
 生徒名簿画面・授業記録画面から生徒別メモ一覧画面への遷移(screens.md「生徒別メモ一覧画面」2026-08-08節)は、`navigateTo("studentMemoList", { classGroupId, studentId })`のように呼び出す。`StudentMemoListPage`は`screenParams.studentMemoList`が渡されていればそのクラス・生徒を初期選択し、渡されていなければヘッダーの「選択中のクラス」と該当クラスの先頭の生徒をデフォルトにする。URLクエリパラメータは使わない(1章、URLルーティングを使わない方針)。
+
+週次時間割画面から授業記録画面への遷移(screens.md「週次時間割画面」2026-08-10節、2026-08-10 追加): マス編集モーダル内のリンクから`navigateTo("lessonLog", { date, period })`のように呼び出す(`date`はモーダルが開いている曜日・週から計算した実際の日付)。`LessonLogPage`は`screenParams.lessonLog`が渡されていればその日付・時限を初期選択し、渡されていなければ当日の日付・1時限目をデフォルトにする。
 
 **戻る操作**(screens.md「生徒別メモ一覧画面」2026-08-10節、2026-08-10 追加): `previousScreen`は`navigateTo`が呼ばれるたびに「切り替わる前の画面」で上書きされる、直前の1画面のみを覚える単純な仕組み(複数階層の履歴は持たない)。生徒別メモ一覧画面の「戻る」操作は`navigateTo(previousScreen)`を呼ぶだけでよい(`previousScreen`がnullの場合、つまり起動直後で遷移元が無い場合は「戻る」操作自体を表示しない)。ブラウザの戻る/進むを使わない方針(1章)と同様、この機構もURL・ブラウザ履歴には依存しない。
 

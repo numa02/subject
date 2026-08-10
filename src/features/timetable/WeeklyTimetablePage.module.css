@@ -122,6 +122,10 @@
   color: var(--gray-700);
 }
 
+.modalLessonLogRow {
+  margin-bottom: var(--space-4);
+}
+
 .modalActions {
   display: flex;
   align-items: center;

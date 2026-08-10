@@ -26,8 +26,7 @@ function App() {
 function AppShell() {
   const { state, dispatch, saveError } = useAppState();
   const [screen, setScreen] = useState<ScreenId>("weeklyTimetable");
-  // screenParamsは各画面(section 5)が実装され次第参照する。現時点ではnavigateTo経由の書き込みのみ
-  const [, setScreenParams] = useState<ScreenParams>({});
+  const [screenParams, setScreenParams] = useState<ScreenParams>({});
   const [selectedClassGroupIdRaw, setSelectedClassGroupIdRaw] = useState<string | null>(null);
 
   const selectedClassGroupId = resolveSelectedClassGroupId(state.classGroups, selectedClassGroupIdRaw);
@@ -64,11 +63,15 @@ function AppShell() {
       {/* 各画面はここに実装され次第切り替わる(section 5) */}
       <main>
         {screen === "weeklyTimetable" ? (
-          <WeeklyTimetablePage onNavigateToTimetableMaster={() => navigateTo("timetableMaster")} />
+          <WeeklyTimetablePage
+            onNavigateToTimetableMaster={() => navigateTo("timetableMaster")}
+            onNavigateToLessonLog={(date, period) => navigateTo("lessonLog", { date, period })}
+          />
         ) : null}
         {screen === "timetableMaster" ? <TimetableMasterPage /> : null}
         {screen === "lessonLog" ? (
           <LessonLogPage
+            initialParams={screenParams.lessonLog}
             onNavigateToStudentRoster={(classGroupId) => {
               setSelectedClassGroupIdRaw(classGroupId);
               navigateTo("studentRoster");

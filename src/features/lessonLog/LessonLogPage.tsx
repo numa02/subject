@@ -35,19 +35,23 @@ function todayIsoDate(): ISODate {
 }
 
 export interface LessonLogPageProps {
+  // 週次時間割画面のマス編集モーダルからの遷移(screens.md「週次時間割画面」2026-08-10節)で
+  // 渡された場合、その日付・時限を初期選択する。渡されなければ当日・1時限目がデフォルト
+  initialParams?: { date: ISODate; period: Period };
   onNavigateToStudentRoster: (classGroupId: string) => void;
   onNavigateToStudentMemoList: (classGroupId: string, studentId: string) => void;
 }
 
 // F5(授業記録画面)。日付・時限から時間割を自動解決するため、ヘッダーのクラス切替には依存しない
 export function LessonLogPage({
+  initialParams,
   onNavigateToStudentRoster,
   onNavigateToStudentMemoList,
 }: LessonLogPageProps) {
   const { state, dispatch } = useAppState();
 
-  const [date, setDate] = useState<ISODate | null>(() => todayIsoDate());
-  const [period, setPeriod] = useState<Period>(1);
+  const [date, setDate] = useState<ISODate | null>(() => initialParams?.date ?? todayIsoDate());
+  const [period, setPeriod] = useState<Period>(() => initialParams?.period ?? 1);
   const [expandedStudentIds, setExpandedStudentIds] = useState<Set<string>>(new Set());
   const [draftByStudentId, setDraftByStudentId] = useState<Record<string, StudentDraft>>({});
   const [justSavedStudentIds, setJustSavedStudentIds] = useState<Set<string>>(new Set());
