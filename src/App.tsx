@@ -7,6 +7,7 @@ import { Header } from "./features/layout/Header";
 import { ReminderBanner } from "./features/layout/ReminderBanner";
 import { SaveErrorBanner } from "./features/layout/SaveErrorBanner";
 import { resolveSelectedClassGroupId } from "./features/layout/classSelection";
+import { LessonLogPage } from "./features/lessonLog/LessonLogPage";
 import { TimetableMasterPage } from "./features/timetable/TimetableMasterPage";
 import { WeeklyTimetablePage } from "./features/timetable/WeeklyTimetablePage";
 import { dismissBackupReminder } from "./state/actions";
@@ -66,6 +67,17 @@ function AppShell() {
           <WeeklyTimetablePage onNavigateToTimetableMaster={() => navigateTo("timetableMaster")} />
         ) : null}
         {screen === "timetableMaster" ? <TimetableMasterPage /> : null}
+        {screen === "lessonLog" ? (
+          <LessonLogPage
+            onNavigateToStudentRoster={(classGroupId) => {
+              setSelectedClassGroupIdRaw(classGroupId);
+              navigateTo("studentRoster");
+            }}
+            onNavigateToStudentMemoList={(classGroupId, studentId) =>
+              navigateTo("studentMemoList", { classGroupId, studentId })
+            }
+          />
+        ) : null}
         {screen === "classManagement" ? <ClassManagementPage /> : null}
         {screen === "studentRoster" ? (
           <StudentRosterPage
