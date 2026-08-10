@@ -55,6 +55,17 @@ function isQuotaExceededError(error: unknown): boolean {
   );
 }
 
+// subjects導入(2026-08-10)より前に保存されたAppStateにはsubjectsが存在しない、または
+// 空配列のまま保存されている場合がある。その場合のみ固定シードで補完する(classNumberWatermarksの
+// 後方互換対応と同じ考え方)。1件でもsubjectsがあれば(ユーザーが既にこの状態で保存を行っていれば)
+// 補完しない
+function backfillSubjects(state: AppState): AppState {
+  if (state.subjects !== undefined && state.subjects.length > 0) {
+    return state;
+  }
+  return { ...state, subjects: DEFAULT_SUBJECTS.map((subject) => ({ ...subject })) };
+}
+
 export const localStorageRepository: LocalStorageRepository = {
   load(): AppState {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -62,7 +73,7 @@ export const localStorageRepository: LocalStorageRepository = {
       return createEmptyAppState();
     }
     try {
-      return JSON.parse(raw) as AppState;
+      return backfillSubjects(JSON.parse(raw) as AppState);
     } catch {
       return createEmptyAppState();
     }

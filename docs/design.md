@@ -312,7 +312,10 @@ interface AppState {
   students: Student[];
   subjects: Subject[];             // MVPでは科目管理UIを設けず、`createEmptyAppState()`が固定11科目を
                                   // 初期シードする(2026-08-10、docs/tasks.md T-124c参照)。以後は
-                                  // ユーザーの`AppState`にそのまま保持され続けるのみで、追加・編集はできない
+                                  // ユーザーの`AppState`にそのまま保持され続けるのみで、追加・編集はできない。
+                                  // このフィールド導入前に保存されたAppState(subjectsが無い/空)を読み込む場合は、
+                                  // `storage/localStorageRepository.ts`の`load()`が同じ固定シードで補完する
+                                  // (classNumberWatermarksの後方互換対応と同様の考え方)
   timetableSettings: TimetableSettings;
   timetableMasterSlots: TimetableMasterSlot[];
   weeklyTimetableOverrides: WeeklyTimetableOverride[];

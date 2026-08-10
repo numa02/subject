@@ -37,6 +37,37 @@ describe("localStorageRepository", () => {
 
       expect(localStorageRepository.load()).toEqual(state);
     });
+
+    it("backfills the default subjects when stored state predates subjects (field missing)", () => {
+      const storage = beforeEachStorage();
+      const { subjects: _subjects, ...stateWithoutSubjects } = createEmptyAppState();
+      storage.setItem(STORAGE_KEY, JSON.stringify(stateWithoutSubjects));
+
+      const loaded = localStorageRepository.load();
+
+      expect(loaded.subjects).toEqual(createEmptyAppState().subjects);
+    });
+
+    it("backfills the default subjects when stored state has an empty subjects array", () => {
+      const storage = beforeEachStorage();
+      const state: AppState = { ...createEmptyAppState(), subjects: [] };
+      storage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+      const loaded = localStorageRepository.load();
+
+      expect(loaded.subjects).toEqual(createEmptyAppState().subjects);
+    });
+
+    it("does not touch subjects that are already present", () => {
+      const storage = beforeEachStorage();
+      const customSubjects = [{ id: "custom-1", name: "カスタム科目", sortOrder: 0 }];
+      const state: AppState = { ...createEmptyAppState(), subjects: customSubjects };
+      storage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+      const loaded = localStorageRepository.load();
+
+      expect(loaded.subjects).toEqual(customSubjects);
+    });
   });
 
   describe("save", () => {
