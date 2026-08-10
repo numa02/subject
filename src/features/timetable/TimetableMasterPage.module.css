@@ -1,0 +1,99 @@
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4) calc(var(--space-8) + 64px);
+}
+
+.title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-3xl);
+  font-weight: var(--font-bold);
+  color: var(--gray-900);
+}
+
+.subtitle {
+  margin: 0 0 var(--space-6);
+  font-size: var(--text-base);
+  color: var(--gray-600);
+}
+
+.card {
+  margin-bottom: var(--space-6);
+  padding: var(--space-5);
+  background-color: var(--gray-0);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+}
+
+.dateField {
+  display: block;
+  max-width: 320px;
+}
+
+.label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--gray-700);
+}
+
+.hint {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--gray-500);
+}
+
+.modeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* 情報密度よりも横スクロールを優先する(design-system.md方針)。
+   タブレット幅でも列を間引かず、グリッド全体を横スクロールで見せる */
+.gridWrapper {
+  overflow-x: auto;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  background-color: var(--gray-0);
+}
+
+.gridWrapper :global(table) {
+  min-width: 860px;
+}
+
+.periodLabel {
+  font-weight: var(--font-medium);
+  color: var(--gray-700);
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 128px;
+}
+
+.saveBar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--gray-0);
+  border-top: 1px solid var(--gray-200);
+  box-shadow: var(--shadow-md);
+}
+
+.saveBarHint {
+  margin-right: auto;
+  font-size: var(--text-xs);
+  color: var(--gray-500);
+}

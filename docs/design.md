@@ -310,7 +310,9 @@ interface AppState {
   classNumberWatermarks: Partial<Record<string, number>>; // 学年区分(グレードの文字列化、または"特支")ごとの
                                   // classNumber最大値。クラス削除後も減らさず、削除済み番号を再利用しない(F1、7.2節の未決事項を解消)
   students: Student[];
-  subjects: Subject[];
+  subjects: Subject[];             // MVPでは科目管理UIを設けず、`createEmptyAppState()`が固定11科目を
+                                  // 初期シードする(2026-08-10、docs/tasks.md T-124c参照)。以後は
+                                  // ユーザーの`AppState`にそのまま保持され続けるのみで、追加・編集はできない
   timetableSettings: TimetableSettings;
   timetableMasterSlots: TimetableMasterSlot[];
   weeklyTimetableOverrides: WeeklyTimetableOverride[];

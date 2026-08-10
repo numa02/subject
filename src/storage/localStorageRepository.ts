@@ -1,4 +1,5 @@
 import type { AppState } from "../types/appState";
+import type { Subject } from "../types/entities";
 import { SCHEMA_VERSION, STORAGE_KEY } from "./schema";
 
 export type SaveResult = { ok: true } | { ok: false; error: "quota-exceeded" | "unknown" };
@@ -8,13 +9,31 @@ export interface LocalStorageRepository {
   save(state: AppState): SaveResult;
 }
 
+// MVPでは科目管理画面(追加・編集・削除)を作らないため、固定リストを初期シードする
+// (docs/tasks.md T-124c参照。将来的に科目管理UIを追加する場合はここを置き換える)。
+// idは固定文字列にする(crypto.randomUUID()にすると、テストでのcreateEmptyAppState()同士の
+// toEqual比較や、AppState全体のスナップショットが呼び出しごとに変わってしまうため)
+const DEFAULT_SUBJECTS: Subject[] = [
+  { id: "subject-japanese", name: "国語", sortOrder: 0 },
+  { id: "subject-math", name: "算数", sortOrder: 1 },
+  { id: "subject-science", name: "理科", sortOrder: 2 },
+  { id: "subject-social-studies", name: "社会", sortOrder: 3 },
+  { id: "subject-pe", name: "体育", sortOrder: 4 },
+  { id: "subject-music", name: "音楽", sortOrder: 5 },
+  { id: "subject-arts-and-crafts", name: "図工", sortOrder: 6 },
+  { id: "subject-home-economics", name: "家庭科", sortOrder: 7 },
+  { id: "subject-moral-education", name: "道徳", sortOrder: 8 },
+  { id: "subject-integrated-studies", name: "総合", sortOrder: 9 },
+  { id: "subject-english", name: "英語", sortOrder: 10 },
+];
+
 export function createEmptyAppState(): AppState {
   return {
     schemaVersion: SCHEMA_VERSION,
     classGroups: [],
     classNumberWatermarks: {},
     students: [],
-    subjects: [],
+    subjects: DEFAULT_SUBJECTS.map((subject) => ({ ...subject })),
     timetableSettings: { baseDate: null },
     timetableMasterSlots: [],
     weeklyTimetableOverrides: [],
