@@ -1,0 +1,149 @@
+.page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4);
+}
+
+.title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-3xl);
+  font-weight: var(--font-bold);
+  color: var(--gray-900);
+}
+
+.subtitle {
+  margin: 0 0 var(--space-6);
+  font-size: var(--text-base);
+  color: var(--gray-600);
+}
+
+.classSelectRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 320px;
+}
+
+.label {
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--gray-700);
+  flex: none;
+}
+
+.classSelectHint {
+  margin: var(--space-1) 0 var(--space-6);
+  font-size: var(--text-sm);
+  color: var(--gray-500);
+}
+
+.card {
+  margin-bottom: var(--space-8);
+  padding: var(--space-5);
+  background-color: var(--gray-0);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+}
+
+.cardTitle {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-lg);
+  font-weight: var(--font-bold);
+  color: var(--gray-900);
+}
+
+.sectionTitle {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-lg);
+  font-weight: var(--font-bold);
+  color: var(--gray-900);
+}
+
+.formatHint {
+  margin: var(--space-3) 0;
+  font-size: var(--text-base);
+  color: var(--gray-500);
+}
+
+.importPanel {
+  margin-bottom: var(--space-4);
+}
+
+.fileName {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--gray-600);
+}
+
+.submitRow {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.importResult {
+  margin-top: var(--space-4);
+}
+
+.importSuccess {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-base);
+  color: var(--gray-800);
+  background-color: var(--color-success-bg);
+  border-radius: var(--radius-sm);
+}
+
+.successIcon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: var(--color-success);
+}
+
+.importErrors {
+  margin-top: var(--space-3);
+}
+
+.importErrorsHeading {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+  font-weight: var(--font-medium);
+  color: var(--color-error);
+}
+
+.importErrorList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.importErrorItem {
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--color-error-bg);
+  border-radius: var(--radius-sm);
+}
+
+.actionButtons {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  justify-content: flex-end;
+}
+
+.actionIcon {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.editCell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 120px;
+}

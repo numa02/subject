@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseStudentImport } from "../../../src/domain/csvImport";
+import { describeStudentImportError, parseStudentImport } from "../../../src/domain/csvImport";
 import type { Student } from "../../../src/types/entities";
 
 function makeStudent(overrides: Partial<Student>): Student {
@@ -73,5 +73,17 @@ describe("parseStudentImport", () => {
 
     expect(result.validRows).toHaveLength(2);
     expect(result.errors).toEqual([]);
+  });
+});
+
+describe("describeStudentImportError", () => {
+  it("describes missing-field in Japanese", () => {
+    expect(describeStudentImportError("missing-field")).toBe("氏名または出席番号が空です");
+  });
+
+  it("describes duplicate-attendance-number in Japanese", () => {
+    expect(describeStudentImportError("duplicate-attendance-number")).toBe(
+      "出席番号が重複しています(選択中のクラス内)",
+    );
   });
 });

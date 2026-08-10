@@ -2,6 +2,7 @@ import { useState } from "react";
 import { format } from "date-fns";
 import styles from "./App.module.css";
 import { ClassManagementPage } from "./features/classes/ClassManagementPage";
+import { StudentRosterPage } from "./features/classes/StudentRosterPage";
 import { Header } from "./features/layout/Header";
 import { ReminderBanner } from "./features/layout/ReminderBanner";
 import { SaveErrorBanner } from "./features/layout/SaveErrorBanner";
@@ -58,7 +59,18 @@ function AppShell() {
         />
       </div>
       {/* 各画面はここに実装され次第切り替わる(section 5) */}
-      <main>{screen === "classManagement" ? <ClassManagementPage /> : null}</main>
+      <main>
+        {screen === "classManagement" ? <ClassManagementPage /> : null}
+        {screen === "studentRoster" ? (
+          <StudentRosterPage
+            selectedClassGroupId={selectedClassGroupId}
+            onSelectClassGroup={setSelectedClassGroupIdRaw}
+            onNavigateToStudentMemoList={(classGroupId, studentId) =>
+              navigateTo("studentMemoList", { classGroupId, studentId })
+            }
+          />
+        ) : null}
+      </main>
     </>
   );
 }

@@ -17,6 +17,16 @@ export interface StudentImportResult {
   errors: StudentImportError[];
 }
 
+// エラー行一覧に表示する日本語文言(生徒名簿画面 F2)
+export function describeStudentImportError(reason: StudentImportError["reason"]): string {
+  switch (reason) {
+    case "missing-field":
+      return "氏名または出席番号が空です";
+    case "duplicate-attendance-number":
+      return "出席番号が重複しています(選択中のクラス内)";
+  }
+}
+
 // 列順は「出席番号,氏名」固定、ヘッダー行なし前提(requirements.md未決事項、2026-08-07 決定)
 export function parseStudentImport(raw: string, existingStudents: Student[]): StudentImportResult {
   const parsed = Papa.parse<string[]>(raw.trim(), { skipEmptyLines: true });
