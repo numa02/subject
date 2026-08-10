@@ -27,11 +27,14 @@ function AppShell() {
   const { state, dispatch, saveError } = useAppState();
   const [screen, setScreen] = useState<ScreenId>("weeklyTimetable");
   const [screenParams, setScreenParams] = useState<ScreenParams>({});
+  // design.md 3.1節: 直前の1画面のみを覚える単純な仕組み(複数階層の履歴は持たない)
+  const [previousScreen, setPreviousScreen] = useState<ScreenId | null>(null);
   const [selectedClassGroupIdRaw, setSelectedClassGroupIdRaw] = useState<string | null>(null);
 
   const selectedClassGroupId = resolveSelectedClassGroupId(state.classGroups, selectedClassGroupIdRaw);
 
   function navigateTo<S extends ScreenId>(next: S, params?: ScreenParams[S]): void {
+    setPreviousScreen(screen);
     setScreen(next);
     setScreenParams((prev) => ({ ...prev, [next]: params }));
   }
@@ -72,6 +75,7 @@ function AppShell() {
         {screen === "lessonLog" ? (
           <LessonLogPage
             initialParams={screenParams.lessonLog}
+            onNavigateBack={previousScreen ? () => navigateTo(previousScreen) : undefined}
             onNavigateToStudentRoster={(classGroupId) => {
               setSelectedClassGroupIdRaw(classGroupId);
               navigateTo("studentRoster");

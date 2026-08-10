@@ -51,6 +51,10 @@
   padding: var(--space-8) var(--space-4);
 }
 
+.backButtonRow {
+  margin-bottom: var(--space-2);
+}
+
 .title {
   margin: 0 0 var(--space-1);
   font-size: var(--text-3xl);

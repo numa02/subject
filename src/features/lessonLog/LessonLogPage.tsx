@@ -38,6 +38,9 @@ export interface LessonLogPageProps {
   // 週次時間割画面のマス編集モーダルからの遷移(screens.md「週次時間割画面」2026-08-10節)で
   // 渡された場合、その日付・時限を初期選択する。渡されなければ当日・1時限目がデフォルト
   initialParams?: { date: ISODate; period: Period };
+  // 直前の画面が無い(起動直後で遷移元が無い)場合はundefined。「戻る」操作自体を表示しない
+  // (design.md 3.1節、`previousScreen`が単一の直前画面のみを覚える単純な仕組みであることに対応)
+  onNavigateBack?: () => void;
   onNavigateToStudentRoster: (classGroupId: string) => void;
   onNavigateToStudentMemoList: (classGroupId: string, studentId: string) => void;
 }
@@ -45,6 +48,7 @@ export interface LessonLogPageProps {
 // F5(授業記録画面)。日付・時限から時間割を自動解決するため、ヘッダーのクラス切替には依存しない
 export function LessonLogPage({
   initialParams,
+  onNavigateBack,
   onNavigateToStudentRoster,
   onNavigateToStudentMemoList,
 }: LessonLogPageProps) {
@@ -188,6 +192,13 @@ export function LessonLogPage({
       </div>
 
       <div className={styles.content}>
+        {onNavigateBack ? (
+          <div className={styles.backButtonRow}>
+            <Button variant="text" size="sm" onClick={onNavigateBack}>
+              ← 戻る
+            </Button>
+          </div>
+        ) : null}
         <h1 className={styles.title}>授業記録</h1>
         <p className={styles.subtitle}>
           日付と時限を選ぶと、時間割から科目・クラスが自動的に決まります。あらかじめヘッダーでクラスを切り替えておく必要はありません。生徒名をタップすると、メモ入力欄・共有区分・保存ボタンが開きます。
