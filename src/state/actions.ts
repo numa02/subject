@@ -77,7 +77,7 @@ export interface DeleteMemoAction {
 // F9: 所感の手動作成・編集(MVP範囲。AI生成経由の所感はPart 2で追加)
 export interface SaveManualCommentAction {
   type: "SAVE_MANUAL_COMMENT";
-  payload: { studentId: string; text: string };
+  payload: { studentId: string; text: string; targetLength: number | null };
 }
 
 // F12: バックアップリマインダー

@@ -255,7 +255,7 @@ export function reducer(state: AppState, action: Action): AppState {
     }
 
     case "SAVE_MANUAL_COMMENT": {
-      const { studentId, text } = action.payload;
+      const { studentId, text, targetLength } = action.payload;
       const existingIndex = state.comments.findIndex((c) => c.studentId === studentId);
       const now = new Date().toISOString();
 
@@ -265,7 +265,7 @@ export function reducer(state: AppState, action: Action): AppState {
           studentId,
           periodStart: null,
           periodEnd: null,
-          targetLength: null,
+          targetLength,
           text,
           source: "manual",
           createdAt: now,
@@ -276,7 +276,9 @@ export function reducer(state: AppState, action: Action): AppState {
 
       return {
         ...state,
-        comments: state.comments.map((c, i) => (i === existingIndex ? { ...c, text, updatedAt: now } : c)),
+        comments: state.comments.map((c, i) =>
+          i === existingIndex ? { ...c, text, targetLength, updatedAt: now } : c,
+        ),
       };
     }
 

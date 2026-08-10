@@ -4,6 +4,7 @@ import styles from "./App.module.css";
 import { getWeekStartDate } from "./domain/week";
 import { ClassManagementPage } from "./features/classes/ClassManagementPage";
 import { StudentRosterPage } from "./features/classes/StudentRosterPage";
+import { CommentGenerationPage } from "./features/comments/CommentGenerationPage";
 import { Header } from "./features/layout/Header";
 import { ReminderBanner } from "./features/layout/ReminderBanner";
 import { SaveErrorBanner } from "./features/layout/SaveErrorBanner";
@@ -53,6 +54,12 @@ function AppShell() {
     navigateTo("studentMemoList", { classGroupId, studentId });
   }
 
+  // 「生徒が登録されていません」空状態からの遷移時、対象クラスを選択中クラスに合わせておく
+  function navigateToStudentRoster(classGroupId: string): void {
+    setSelectedClassGroupIdRaw(classGroupId);
+    navigateTo("studentRoster");
+  }
+
   // design.mdの方針: バナー表示判定はレンダーのたびに再計算するのみで、
   // ポーリングやvisibilitychange監視での日付またぎ検知は行わない(3章)
   const today = format(new Date(), "yyyy-MM-dd");
@@ -92,10 +99,7 @@ function AppShell() {
           <LessonLogPage
             initialParams={screenParams.lessonLog}
             onNavigateBack={previousScreen ? () => navigateTo(previousScreen) : undefined}
-            onNavigateToStudentRoster={(classGroupId) => {
-              setSelectedClassGroupIdRaw(classGroupId);
-              navigateTo("studentRoster");
-            }}
+            onNavigateToStudentRoster={navigateToStudentRoster}
             onNavigateToStudentMemoList={navigateToStudentMemoList}
           />
         ) : null}
@@ -113,10 +117,14 @@ function AppShell() {
             onSelectClassGroup={setSelectedClassGroupIdRaw}
             initialParams={screenParams.studentMemoList}
             onNavigateBack={previousScreen ? () => navigateTo(previousScreen) : undefined}
-            onNavigateToStudentRoster={(classGroupId) => {
-              setSelectedClassGroupIdRaw(classGroupId);
-              navigateTo("studentRoster");
-            }}
+            onNavigateToStudentRoster={navigateToStudentRoster}
+          />
+        ) : null}
+        {screen === "commentGeneration" ? (
+          <CommentGenerationPage
+            selectedClassGroupId={selectedClassGroupId}
+            onSelectClassGroup={setSelectedClassGroupIdRaw}
+            onNavigateToStudentRoster={navigateToStudentRoster}
           />
         ) : null}
       </main>
