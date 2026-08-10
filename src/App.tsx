@@ -9,6 +9,7 @@ import { ReminderBanner } from "./features/layout/ReminderBanner";
 import { SaveErrorBanner } from "./features/layout/SaveErrorBanner";
 import { resolveSelectedClassGroupId } from "./features/layout/classSelection";
 import { LessonLogPage } from "./features/lessonLog/LessonLogPage";
+import { StudentMemoListPage } from "./features/studentMemos/StudentMemoListPage";
 import { TimetableMasterPage } from "./features/timetable/TimetableMasterPage";
 import { WeeklyTimetablePage } from "./features/timetable/WeeklyTimetablePage";
 import { dismissBackupReminder } from "./state/actions";
@@ -43,6 +44,13 @@ function AppShell() {
     setPreviousScreen(screen);
     setScreen(next);
     setScreenParams((prev) => ({ ...prev, [next]: params }));
+  }
+
+  // 生徒別メモ一覧画面内のクラス選択はヘッダーと双方向同期する(screens.md「生徒別メモ一覧画面」)ため、
+  // 生徒名簿画面・授業記録画面からの遷移時にも選択中クラスを合わせて切り替えておく
+  function navigateToStudentMemoList(classGroupId: string, studentId: string): void {
+    setSelectedClassGroupIdRaw(classGroupId);
+    navigateTo("studentMemoList", { classGroupId, studentId });
   }
 
   // design.mdの方針: バナー表示判定はレンダーのたびに再計算するのみで、
@@ -88,9 +96,7 @@ function AppShell() {
               setSelectedClassGroupIdRaw(classGroupId);
               navigateTo("studentRoster");
             }}
-            onNavigateToStudentMemoList={(classGroupId, studentId) =>
-              navigateTo("studentMemoList", { classGroupId, studentId })
-            }
+            onNavigateToStudentMemoList={navigateToStudentMemoList}
           />
         ) : null}
         {screen === "classManagement" ? <ClassManagementPage /> : null}
@@ -98,9 +104,19 @@ function AppShell() {
           <StudentRosterPage
             selectedClassGroupId={selectedClassGroupId}
             onSelectClassGroup={setSelectedClassGroupIdRaw}
-            onNavigateToStudentMemoList={(classGroupId, studentId) =>
-              navigateTo("studentMemoList", { classGroupId, studentId })
-            }
+            onNavigateToStudentMemoList={navigateToStudentMemoList}
+          />
+        ) : null}
+        {screen === "studentMemoList" ? (
+          <StudentMemoListPage
+            selectedClassGroupId={selectedClassGroupId}
+            onSelectClassGroup={setSelectedClassGroupIdRaw}
+            initialParams={screenParams.studentMemoList}
+            onNavigateBack={previousScreen ? () => navigateTo(previousScreen) : undefined}
+            onNavigateToStudentRoster={(classGroupId) => {
+              setSelectedClassGroupIdRaw(classGroupId);
+              navigateTo("studentRoster");
+            }}
           />
         ) : null}
       </main>

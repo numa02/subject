@@ -1,0 +1,150 @@
+.page {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4);
+}
+
+.backButtonRow {
+  margin-bottom: var(--space-2);
+}
+
+.title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-3xl);
+  font-weight: var(--font-bold);
+  color: var(--gray-900);
+}
+
+.subtitle {
+  margin: 0 0 var(--space-6);
+  font-size: var(--text-base);
+  color: var(--gray-600);
+}
+
+.controlsBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-1);
+}
+
+.selectGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.selectField {
+  display: block;
+  width: 220px;
+}
+
+.label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--gray-700);
+}
+
+.syncHint {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--gray-500);
+}
+
+.group {
+  margin-bottom: var(--space-2);
+}
+
+.groupHeading {
+  margin: var(--space-6) 0 var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--font-bold);
+  color: var(--gray-700);
+}
+
+.group:first-child .groupHeading {
+  margin-top: 0;
+}
+
+.periodText {
+  font-size: var(--text-xs);
+  color: var(--gray-500);
+}
+
+.memoText {
+  margin: 0;
+  white-space: pre-wrap;
+  color: var(--gray-800);
+}
+
+.shareWarning {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-xs);
+  color: var(--color-warning);
+}
+
+.actionButtons {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+/* デスクトップ: 表形式、タブレット: カード形式(design-system.mdのカードUIを踏襲) */
+.desktopTable {
+  display: block;
+}
+
+.tabletCards {
+  display: none;
+}
+
+/* breakpoint-desktop(1024px、src/styles/breakpoints.tsのBREAKPOINT_DESKTOPと同じ値)未満をタブレット扱いにする */
+@media (max-width: 1023px) {
+  .desktopTable {
+    display: none;
+  }
+
+  .tabletCards {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+}
+
+.card {
+  padding: var(--space-4);
+  background-color: var(--gray-0);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.cardDate {
+  font-weight: var(--font-medium);
+  color: var(--gray-900);
+}
+
+.cardSubject {
+  font-weight: var(--font-regular);
+  color: var(--gray-600);
+}
+
+.cardShare {
+  margin-bottom: var(--space-2);
+}
