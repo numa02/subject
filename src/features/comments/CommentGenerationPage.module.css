@@ -88,7 +88,9 @@
 
 .charCountHint {
   font-size: var(--text-xs);
-  color: var(--gray-500);
+  /* .rowHeader:hover時にgray-50背景となり、gray-500(白背景基準4.64:1)ではAA(4.5:1)を
+     下回る(gray-50背景では4.33:1)ため、背景に依らず安全なgray-600を使う */
+  color: var(--gray-600);
 }
 
 .rowBody {
