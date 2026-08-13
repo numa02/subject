@@ -76,7 +76,7 @@ erDiagram
         string studentId FK
         date periodStart "生成対象期間の開始日(手動作成時はNULL)"
         date periodEnd "生成対象期間の終了日(手動作成時はNULL)"
-        int targetLength "目安文字数(手動作成時はNULL)"
+        int targetLength "目安文字数(手動作成時も入力があれば保存する。2026-08-13修正、追加の設計変更ログ12参照)"
         string text
         string source "ai-direct/ai-pasted/manual"
         datetime createdAt
@@ -126,3 +126,4 @@ erDiagram
     - **副作用(未対応)**: `SUBJECT.sortOrder`もクラス非依存のグローバル値になったため、科目の並び順をクラスごとに変えることはできなくなった。この制約は要件として明示的に検証されていない。また`SUBJECT`を編集・削除するUIは現時点でどの画面にも存在しないが、将来追加する場合は編集がグローバルに全クラスへ波及する(以前のクラス単位所有モデルより影響範囲が広い)ことを踏まえて設計する必要がある。
 10. **週次上書きの自動削除とフィールド単位の独立化(2026-08-08 修正)**: `WEEKLY_TIMETABLE_OVERRIDE.subjectId`・`classGroupId`はどちらもNULL許容とし、値を持つフィールドのみがマスタを上書きする。NULLのフィールドは常にマスタの最新値を参照するため、例えば「クラスだけをこの週上書きした」場合、後からマスタの科目を変更しても科目側は追従する(2026-08-08 修正前は両フィールドが常に保存時点の値で固定される「スナップショット」だったため、未変更のフィールド側もマスタの変更に追従しない不具合があった)。`pruneRedundantOverrides`(`domain/timetable.ts`、design.md 5.2節)は、保存の都度フィールドごとにマスタの現在値と比較し、一致するフィールドをNULLへ戻す。両フィールドがNULLになったレコードは行ごと削除する。この処理はF3(マスタ保存後)・F4(週次上書き保存後)の両方から呼び出される。
 11. **学年をまたぐクラス(「特支」)への対応**: 特別支援学級等、生徒の学年が混在するクラス(例:ひまわり組)を表現するため、`CLASS_GROUP.grade`は数値だけでなく固定値`"特支"`も取りうるようにした(TypeScript上の型は`number | "特支"`、ER図では`string`と表記)。組番号(`classNumber`)の採番は「特支」を1つの学年区分として扱い、通常学年の連番とは独立してカウントする(例:3年生のクラスが3件、特支のクラスが1件ある場合、特支のクラスの`classNumber`は3年生側の連番と関係なく1になる)。仮名コード生成(`domain/pseudonym.ts`の`buildPseudonymCode`)では、学年が「特支」の場合、コード内の学年部分(1文字)を`"特"`とする(例:特支クラス・組番号04・出席番号07番→`"特-04-07"`)。逆引き(`resolveStudentByPseudonymCode`)もコード先頭が`"特"`の場合は`grade === "特支"`の`CLASS_GROUP`を対象に検索する。
+12. **手動作成所感の`targetLength`(2026-08-13 修正)**: 上記5.では「手動作成時は`targetLength`をNULLとする」としていたが、`docs/design/screens.md`(2026-08-11追記、所感生成・編集画面)で目安の文字数をクラス選択の隣に1つだけ置き「AI生成を使わない手動作成でも設定・保存できる」設計に変更されたため、5.の`targetLength`部分は現状と合わない。実装(`state/reducer.ts`の`SAVE_MANUAL_COMMENT`)は入力があればそのまま`targetLength`に保存する(未入力時のみNULL)。`periodStart`/`periodEnd`は引き続き手動作成時は常にNULL(5.の記述のまま変更なし)。
