@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(open *)",
+      "Bash(grep *)",
+      "Bash(awk '/^@@/{print \"----HUNK----\"} {print}')",
+      "Bash(npm run *)",
+      "Bash(echo \"test exit: $?\")",
+      "Bash(echo \"type-check exit: $?\")",
+      "Bash(sed -i '' 's/^- \\\\[ \\\\] \\\\*\\\\*T-009\\\\*\\\\*/- [x] **T-009**/' docs/tasks.md)",
+      "Bash(git add *)",
+      "Bash(git commit -q -m ' *)",
+      "Bash(sed -i '' 's/^- \\\\[ \\\\] \\\\*\\\\*T-010\\\\*\\\\*/- [x] **T-010**/' docs/tasks.md)",
+      "Bash(sed -i '' 's/^- \\\\[ \\\\] \\\\*\\\\*T-016\\\\*\\\\*/- [x] **T-016**/' docs/tasks.md)",
+      "Bash(sed -i '' 's/^- \\\\[ \\\\] \\\\*\\\\*T-017\\\\*\\\\*/- [x] **T-017**/' docs/tasks.md)"
+    ]
+  }
+}
